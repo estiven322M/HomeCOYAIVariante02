@@ -11,9 +11,11 @@ import { Aviso } from '@/features/galeria/components/Aviso'
 import { Filtros } from '@/features/galeria/components/Filtros'
 import { Mosaico } from '@/features/galeria/components/Mosaico'
 import { SinResultados } from '@/features/galeria/components/SinResultados'
+import { Visor } from '@/features/galeria/components/Visor'
 import { eventosDe, filtrar, opcionesDeFecha, type Filtro } from '@/features/galeria/filtros'
 import type { FotoPublicada } from '@/features/galeria/fotos'
 import { useFotos } from '@/features/galeria/fuente'
+import { useVisor } from '@/features/galeria/useVisor'
 
 /** Fotos por tanda: completa filas parejas con dos y con tres columnas. */
 export const TANDA = 12
@@ -49,6 +51,8 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
   const todo = useRef<HTMLButtonElement>(null)
   /** Posición de la primera foto de la última tanda, si el foco debe ir a ella porque el botón desaparece. */
   const enfocar = useRef<number | null>(null)
+  /** Recorre todas las fotos del filtro, también las de tandas sin cargar. */
+  const visor = useVisor(filtradas, raiz)
 
   // Antes del pintado y con la cuadrícula ya filtrada y colocada (los efectos de Mosaico van antes).
   useLayoutEffect(() => {
@@ -112,7 +116,11 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
           </p>
         </div>
         <div data-espera-filtro>
-          {filtradas.length === 0 ? <SinResultados onVerTodas={verTodas} /> : <Mosaico fotos={visibles} />}
+          {filtradas.length === 0 ? (
+            <SinResultados onVerTodas={verTodas} />
+          ) : (
+            <Mosaico fotos={visibles} onAbrir={visor.abrir} />
+          )}
           {visibles.length < filtradas.length && (
             // Sin anclaje de desplazamiento: al añadir fotos, la página no se mueve para seguir al botón.
             <div className="mt-8 flex items-center gap-6 [overflow-anchor:none] md:mt-12">
@@ -126,6 +134,9 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
           )}
         </div>
       </div>
+      {visor.abierta && (
+        <Visor fotos={filtradas} foto={visor.abierta} onCambiar={visor.cambiar} onCerrar={visor.cerrar} />
+      )}
     </div>
   )
 }

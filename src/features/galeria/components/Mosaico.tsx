@@ -5,9 +5,9 @@ import { useMosaico } from '@/features/galeria/useMosaico'
 
 /**
  * La cuadrícula: dos columnas, tres desde `lg`, con la proporción real de cada foto. Cada miniatura es un enlace a la
- * versión grande (un archivo, no una página): sin JavaScript se abre sola. En móvil, bajo la foto solo va el pie corto.
+ * versión grande (un archivo, no una página): sin JavaScript se abre sola; con él, un clic abre el visor. En móvil, bajo la foto solo va el pie corto.
  */
-export function Mosaico({ fotos }: { fotos: readonly FotoPublicada[] }) {
+export function Mosaico({ fotos, onAbrir }: { fotos: readonly FotoPublicada[]; onAbrir?: (id: string) => void }) {
   const temas = useLang().t.galeria.filtros.temas
   const ref = useRef<HTMLUListElement>(null)
   useMosaico(ref, fotos.map((f) => f.id).join(' '))
@@ -20,7 +20,16 @@ export function Mosaico({ fotos }: { fotos: readonly FotoPublicada[] }) {
       {fotos.map((foto) => (
         <li key={foto.id} data-foto={foto.id}>
           <figure className="group">
-            <a href={foto.grande.src} className="block bg-tierra-suave">
+            <a
+              href={foto.grande.src}
+              onClick={(e) => {
+                // El clic con otro botón o con teclas sigue siendo un enlace (otra pestaña, descargar…).
+                if (!onAbrir || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                onAbrir(foto.id)
+              }}
+              className="block bg-tierra-suave"
+            >
               <img
                 src={foto.miniaturas[0]?.src}
                 srcSet={srcSetDe(foto)}

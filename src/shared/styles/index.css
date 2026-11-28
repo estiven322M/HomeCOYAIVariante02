@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap');
 @import 'tailwindcss';
 
+/* Pantallas bajas (un teléfono en horizontal): `short:` */
+@custom-variant short (@media (max-height: 500px));
+
 /* La documentación no es fuente de clases: evita que Tailwind la escanee. */
 @source not "../../../docs";
 @source not "../../../README.md";

@@ -10,6 +10,8 @@ export type EstadoInterfaz = {
   enSitio?: boolean
   /** Visor abierto en esta entrada (id de la foto). Al salir de ella tampoco se mueve el foco. */
   visor?: string
+  /** Id de la miniatura que abrió el visor: a ella vuelve el foco. */
+  desde?: string
 }
 
 type Ubicacion = { pathname: string; search: string; state: unknown }
