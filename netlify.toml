@@ -7,16 +7,11 @@
 command = "pnpm run build"
 publish = "build/client"
 
-# PRUEBA: descargar de Git LFS solo lo que se publica (public/**) y no los originales de assets-src/. Netlify necesita
-# estas variables antes de clonar; hay que comprobar en una previsualización que tienen efecto escritas aquí.
-[build.environment]
-GIT_LFS_FETCH_INCLUDE = "public/**"
-
 # Previsualizaciones (deploy previews y branch deploys): nunca indexables.
 # Netlify no admite cabeceras por contexto en [[headers]], así que se añade
 # una regla al archivo `_headers` generado tras el build.
 [context.deploy-preview]
-command = "pnpm run build && printf '/*\\n  X-Robots-Tag: noindex\\n' >> build/client/_headers && node scripts/lfs-diagnostico.mjs build/client/lfs-diagnostico.json"
+command = "pnpm run build && printf '/*\\n  X-Robots-Tag: noindex\\n' >> build/client/_headers"
 
 [context.branch-deploy]
 command = "pnpm run build && printf '/*\\n  X-Robots-Tag: noindex\\n' >> build/client/_headers"
