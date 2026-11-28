@@ -62,7 +62,43 @@ export const galeria = {
     eventos: 'Ver eventos',
     colaborar: 'Colaborar',
   },
-  fotos: {} satisfies Record<FotoId, TextoFotoGaleria>,
+  fotos: {
+    'taita-victoriano': {
+      pie: 'Taita Victoriano Piaguaje',
+      alt: 'Hombre con corona de plumas y collares, sentado en una banca de madera bajo un techo de láminas, con un manojo de hojas secas en la mano.',
+    },
+    'rio-canoa': {
+      alt: 'Canoa con varias personas en un río ancho de agua café, bajo un cielo nublado, con selva en las orillas.',
+    },
+    'corona-plumas': {
+      alt: 'Corona de plumas verdes, amarillas, rosadas y moradas, con una banda tejida de colores; detrás, una tela azul y cuerdas.',
+    },
+    'escena-bajo-cubierta': {
+      alt: 'Bajo una cubierta, un hombre con atuendo azul y tocado de plumas, sentado en una silla, acerca un manojo de hojas a la cabeza de un hombre mayor sin camisa. Detrás hay otras personas, humo y hamacas.',
+    },
+    'foto-historica-3': {
+      pie: 'Sesión de yagé en el río Orito (fotografía histórica)',
+      alt: 'Fotografía antigua en tono sepia: varias personas descalzas con túnicas, algunas con collares y tocados de plumas altas, frente a una construcción con techo de palma. Abajo hay una leyenda escrita a mano.',
+    },
+    'bejuco-vertical': {
+      alt: 'Bejuco grueso y retorcido que sube junto al tronco de un árbol, entre la vegetación de la selva.',
+    },
+    reunion: {
+      alt: 'De noche, varios hombres con collares están sentados en fila bajo una cubierta; uno lleva una corona con plumas largas. Detrás hay otros hombres de pie y hamacas.',
+    },
+    'rio-nublado': {
+      alt: 'Río ancho bajo un cielo cubierto de nubes, con una orilla de hierba en primer plano y una franja de árboles al fondo.',
+    },
+    'foto-historica-1': {
+      alt: 'Fotografía antigua en blanco y negro: una persona de espaldas, con una corona en la cabeza y un atuendo cubierto de hojas largas y sartas de cuentas.',
+    },
+    'tronco-bejucos': {
+      alt: 'Tronco cubierto de bejucos y plantas, visto desde abajo, entre las copas de los árboles y con el cielo claro detrás.',
+    },
+    'foto-historica-2': {
+      alt: 'Fotografía antigua en tono sepia: un grupo de adultos y niños con túnicas y collares posa frente a una pared de cañas; un hombre lleva un tocado de plumas y sostiene una vara larga.',
+    },
+  } satisfies Record<FotoId, TextoFotoGaleria>,
   /** Nombre de cada evento con fotos. */
   eventos: {} satisfies Record<EventoGaleriaId, string>,
 }

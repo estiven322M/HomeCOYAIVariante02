@@ -99,6 +99,13 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
   pocas diferencias de render (< 0,02 % de los píxeles) en esa página, aceptadas. (7) Sin revisión con lector de pantalla real
   (solo axe y pruebas automáticas).
 
+## Galería: pendientes
+
+- **Foto «hombre de noche», fuera por autoría sin confirmar.** El archivo entregado (`25a hombre_de_noche.webp`) es un
+  recorte de una imagen que lleva el logo de un tercero, «El mundo mágico», que el recorte deja fuera. No se publica
+  material de terceros sin crédito ni confirmación. Para publicarla: confirmar la autoría y el permiso (y el crédito, si
+  lo hay), y añadirla en `content/galeria.ts`, sus textos y `GALERIA_ORIGINALES` (`scripts/images.mjs`).
+
 ## Eventos: pendientes
 
 - **Contacto no ofrece todavía un canal para escribir.** «Más información» (de un evento sin enlace propio), «Escríbenos»

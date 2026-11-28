@@ -28,11 +28,29 @@ export type FotoGaleria = {
 }
 
 /** En el orden en que se publican. */
-export const FOTOS = [] as const satisfies readonly FotoGaleria[]
+export const FOTOS = [
+  { id: 'taita-victoriano', archivo: 'taita-victoriano', tema: 'medicina', ancho: 1280, alto: 960 },
+  { id: 'rio-canoa', archivo: 'rio-canoa', tema: 'territorio', ancho: 1280, alto: 960 },
+  { id: 'corona-plumas', archivo: 'corona-plumas', tema: 'lengua', ancho: 960, alto: 1280 },
+  { id: 'escena-bajo-cubierta', archivo: 'escena-bajo-cubierta', tema: 'medicina', ancho: 1280, alto: 956 },
+  { id: 'foto-historica-3', archivo: 'foto-historica-3', tema: 'medicina', ancho: 1280, alto: 960 },
+  { id: 'bejuco-vertical', archivo: 'bejuco-vertical', tema: 'territorio', ancho: 960, alto: 1280 },
+  { id: 'reunion', archivo: 'reunion', tema: 'encuentros', ancho: 1280, alto: 954 },
+  { id: 'rio-nublado', archivo: 'rio-nublado', tema: 'territorio', ancho: 1280, alto: 960 },
+  { id: 'foto-historica-1', archivo: 'foto-historica-1', tema: 'lengua', ancho: 830, alto: 1202 },
+  { id: 'tronco-bejucos', archivo: 'tronco-bejucos', tema: 'territorio', ancho: 960, alto: 1280 },
+  { id: 'foto-historica-2', archivo: 'foto-historica-2', tema: 'comunidad', ancho: 1188, alto: 890 },
+] as const satisfies readonly FotoGaleria[]
 
 export type FotoId = (typeof FOTOS)[number]['id']
 type EventoDe<F> = F extends { evento: infer E extends string } ? E : never
 export type EventoGaleriaId = EventoDe<(typeof FOTOS)[number]>
 
 /** Las cinco fotos del collage de la cabecera, por columnas (1 + 2 + 2). Con menos de cinco no hay collage. */
-export const COLLAGE = [] as const satisfies readonly FotoId[]
+export const COLLAGE = [
+  'corona-plumas',
+  'taita-victoriano',
+  'rio-canoa',
+  'foto-historica-3',
+  'bejuco-vertical',
+] as const satisfies readonly FotoId[]
