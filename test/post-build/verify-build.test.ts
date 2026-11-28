@@ -104,6 +104,22 @@ describe('Eventos: agenda publicada', () => {
   })
 })
 
+describe('Galería: sin fotos publicadas', () => {
+  it.each(LANGS)('el HTML trae el aviso con enlace a Eventos y el llamado, sin pendientes (%s)', (lang) => {
+    const main = read(pathFor('galeria', lang)).querySelector('main')
+    const t = dict[lang].galeria
+    const titles = [...(main?.querySelectorAll('h2') ?? [])].map((h) => h.textContent)
+    expect(titles).toEqual([t.sinFotos.title, t.llamado.title])
+    const links = [...(main?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'))
+    expect(links).toEqual([pathFor('eventos', lang), pathFor('eventos', lang), pathFor('colaborar', lang)])
+    expect(main?.querySelector('img, dialog, button, select')).toBeNull()
+    expect(main?.textContent).not.toContain(dict[lang].common.soon)
+    expect(readFileSync(fileFor(pathFor('galeria', lang)), 'utf8')).not.toMatch(
+      /\[(EJEMPLO|PENDIENTE|EXAMPLE|PENDING)/i,
+    )
+  })
+})
+
 describe('build/client', () => {
   it('existe el build (ejecuta pnpm run build antes)', () => {
     expect(existsSync(BUILD)).toBe(true)
