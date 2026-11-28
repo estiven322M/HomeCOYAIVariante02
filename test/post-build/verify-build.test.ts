@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dict } from '@/content'
 import { ANCHOS_MINIATURA, FOTOS, type FotoGaleria } from '@/content/galeria'
+import { ATRIBUTO_PENDIENTE, FILTRO_BOOT_SCRIPT } from '@/shared/lib/galeria-boot'
 import {
   LANGS,
   NAV_KEYS,
@@ -147,6 +148,14 @@ describe.skipIf(PUBLICADAS === 0)('Galería: con fotos', () => {
     expect(readFileSync(fileFor(pathFor('galeria', lang)), 'utf8')).not.toMatch(
       /\[(EJEMPLO|PENDIENTE|EXAMPLE|PENDING)/i,
     )
+  })
+
+  it.each(LANGS)('el <head> trae el script que evita el salto, y el HTML no oculta nada por sí mismo (%s)', (lang) => {
+    const doc = read(pathFor('galeria', lang))
+    const scripts = [...doc.head.querySelectorAll('script')].map((s) => s.textContent)
+    expect(scripts).toContain(FILTRO_BOOT_SCRIPT)
+    expect(doc.documentElement.hasAttribute(ATRIBUTO_PENDIENTE)).toBe(false)
+    expect(doc.querySelectorAll('main [data-espera-filtro]')).toHaveLength(3) // contador, cuadrícula y llamado
   })
 
   it('todos los derivados existen y las miniaturas mayores respetan su presupuesto', () => {
