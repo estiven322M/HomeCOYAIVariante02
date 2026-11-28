@@ -134,8 +134,12 @@ describe.each([
     expect(url()).toBe(`${path}?tema=territorio`)
   })
 
-  it('aplica el filtro con el que llega la URL', () => {
+  it('aplica el filtro con el que llega la URL y descubre lo que el script de <head> había ocultado', () => {
+    document.documentElement.setAttribute('data-filtro-pendiente', '')
     montar('?evento=minga#fotos')
+    expect(document.documentElement).not.toHaveAttribute('data-filtro-pendiente')
+    for (const oculto of document.querySelectorAll('[data-espera-filtro]')) expect(oculto).toBeVisible()
+    expect(document.querySelectorAll('[data-espera-filtro]')).toHaveLength(2) // contador y cuadrícula
     expect(mostradas()).toEqual(['evento'])
     expect(chip(t.filtros.todo)).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('combobox', { name: t.filtros.anio })).toHaveValue('evento:minga')

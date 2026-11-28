@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { TEMAS } from '@/content/galeria'
 import { useHydrated } from '@/shared/hooks/useHydrated'
 import { useLang, usePathFor } from '@/shared/i18n'
+import { descubrirFiltrado } from '@/shared/lib/galeria-boot'
 import { consultaDe, leerFiltro } from '@/shared/lib/galeria-url'
 import type { EstadoInterfaz } from '@/shared/lib/navegacion'
 import { Button } from '@/shared/ui/Button'
@@ -48,6 +49,11 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
   const todo = useRef<HTMLButtonElement>(null)
   /** Posición de la primera foto de la última tanda, si el foco debe ir a ella porque el botón desaparece. */
   const enfocar = useRef<number | null>(null)
+
+  // Antes del pintado y con la cuadrícula ya filtrada y colocada (los efectos de Mosaico van antes).
+  useLayoutEffect(() => {
+    if (hydrated) descubrirFiltrado()
+  }, [hydrated])
 
   useEffect(() => {
     if (enfocar.current === null) return
@@ -98,23 +104,27 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
       <div className="mx-auto max-w-6xl px-6">
         <div data-filtros className="mb-5 md:mb-10">
           <Filtros filtro={filtro} opciones={opcionesDeFecha(fotos, filtro)} onChange={aplicar} todoRef={todo} />
-          <p className="mt-4 text-[0.8125rem] text-carbon/78 md:mt-5">{contador}</p>
+          <p data-espera-filtro className="mt-4 text-[0.8125rem] text-carbon/78 md:mt-5">
+            {contador}
+          </p>
           <p role="status" className="sr-only">
             {anunciar ? contador : ''}
           </p>
         </div>
-        {filtradas.length === 0 ? <SinResultados onVerTodas={verTodas} /> : <Mosaico fotos={visibles} />}
-        {visibles.length < filtradas.length && (
-          // Sin anclaje de desplazamiento: al añadir fotos, la página no se mueve para seguir al botón.
-          <div className="mt-8 flex items-center gap-6 [overflow-anchor:none] md:mt-12">
-            <div aria-hidden className="rombos-separador w-20 opacity-100 max-md:hidden" />
-            <div className="flex flex-col max-md:w-full">
-              <Button onClick={cargarMas} variant="outline" arrow={false}>
-                {t.galeria.mas}
-              </Button>
+        <div data-espera-filtro>
+          {filtradas.length === 0 ? <SinResultados onVerTodas={verTodas} /> : <Mosaico fotos={visibles} />}
+          {visibles.length < filtradas.length && (
+            // Sin anclaje de desplazamiento: al añadir fotos, la página no se mueve para seguir al botón.
+            <div className="mt-8 flex items-center gap-6 [overflow-anchor:none] md:mt-12">
+              <div aria-hidden className="rombos-separador w-20 opacity-100 max-md:hidden" />
+              <div className="flex flex-col max-md:w-full">
+                <Button onClick={cargarMas} variant="outline" arrow={false}>
+                  {t.galeria.mas}
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )

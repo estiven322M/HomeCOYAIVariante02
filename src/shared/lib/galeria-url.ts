@@ -3,15 +3,19 @@
 // filtrada sin importar su feature.
 import { pathFor } from '@/shared/i18n/routes'
 
+/** Los parámetros de filtro. El script de <head> (galeria-boot.ts) y `leerFiltro` leen estos mismos. */
+export const PARAMETROS_FILTRO = ['tema', 'anio', 'evento'] as const
+const [TEMA, ANIO, EVENTO] = PARAMETROS_FILTRO
+
 /** `anio` y `evento` son excluyentes: es un solo selector. */
 export type FiltroGaleria<Tema extends string = string> = { tema?: Tema; anio?: number; evento?: string }
 
 /** `?tema=territorio&anio=2025`, o una cadena vacía sin filtros. Con evento, el año no se escribe. */
 export function consultaDe({ tema, anio, evento }: FiltroGaleria): string {
   const params = new URLSearchParams()
-  if (tema) params.set('tema', tema)
-  if (evento) params.set('evento', evento)
-  else if (anio) params.set('anio', String(anio))
+  if (tema) params.set(TEMA, tema)
+  if (evento) params.set(EVENTO, evento)
+  else if (anio) params.set(ANIO, String(anio))
   const consulta = params.toString()
   return consulta ? `?${consulta}` : ''
 }
@@ -31,9 +35,9 @@ export function leerFiltro<Tema extends string>(
   conocidos: { temas: readonly Tema[]; eventos: readonly string[] },
 ): FiltroGaleria<Tema> {
   const params = new URLSearchParams(search)
-  const tema = conocidos.temas.find((t) => t === params.get('tema'))
-  const evento = conocidos.eventos.find((e) => e === params.get('evento'))
-  const anio = params.get('anio') ?? ''
+  const tema = conocidos.temas.find((t) => t === params.get(TEMA))
+  const evento = conocidos.eventos.find((e) => e === params.get(EVENTO))
+  const anio = params.get(ANIO) ?? ''
   return {
     ...(tema && { tema }),
     ...(evento ? { evento } : /^[1-9]\d{3}$/.test(anio) && { anio: Number(anio) }),

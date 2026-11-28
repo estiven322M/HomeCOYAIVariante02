@@ -472,6 +472,15 @@
   }
 }
 
+/* ---- Galería: filtro en la URL ----
+   El script de <head> (shared/lib/galeria-boot.ts) marca <html> hasta que el filtro se aplica tras hidratar. Se oculta
+   el mosaico y el contador y, además, lo que va debajo (llamado y pie): al acortarse la lista suben a la pantalla y ese
+   es el salto más grande. */
+html[data-filtro-pendiente] [data-espera-filtro],
+html[data-filtro-pendiente] footer {
+  visibility: hidden;
+}
+
 /* ---- Intro ---- */
 /* El overlay viene en el HTML (también prerenderizado) pero oculto: solo se muestra mientras <html data-intro>
    es active/leaving. Sin JavaScript nunca se muestra y la página se ve completa. */

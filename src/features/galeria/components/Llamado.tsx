@@ -11,7 +11,11 @@ export function Llamado({ frase }: { frase?: string }) {
   const texto = frase ?? publicada
 
   return (
-    <section aria-labelledby="galeria-llamado" className="sobre-huito bg-huito py-20 text-calido lg:pb-28 lg:pt-26">
+    <section
+      data-espera-filtro
+      aria-labelledby="galeria-llamado"
+      className="sobre-huito bg-huito py-20 text-calido lg:pb-28 lg:pt-26"
+    >
       <div className="mx-auto max-w-6xl px-6">
         <div aria-hidden className="rombos-separador mb-7 w-[100px] opacity-100" />
         <SubTitle label={c.label} light />
