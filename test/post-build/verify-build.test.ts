@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dict } from '@/content'
+import { ANCHOS_MINIATURA, FOTOS, type FotoGaleria } from '@/content/galeria'
 import {
   LANGS,
   NAV_KEYS,
@@ -104,7 +105,11 @@ describe('Eventos: agenda publicada', () => {
   })
 })
 
-describe('Galería: sin fotos publicadas', () => {
+/** Sin el tipo literal: la lista puede estar vacía o no. */
+const LISTA: readonly FotoGaleria[] = FOTOS
+const PUBLICADAS = LISTA.length
+
+describe.skipIf(PUBLICADAS > 0)('Galería: sin fotos publicadas', () => {
   it.each(LANGS)('el HTML trae el aviso con enlace a Eventos y el llamado, sin pendientes (%s)', (lang) => {
     const main = read(pathFor('galeria', lang)).querySelector('main')
     const t = dict[lang].galeria
@@ -117,6 +122,37 @@ describe('Galería: sin fotos publicadas', () => {
     expect(readFileSync(fileFor(pathFor('galeria', lang)), 'utf8')).not.toMatch(
       /\[(EJEMPLO|PENDIENTE|EXAMPLE|PENDING)/i,
     )
+  })
+})
+
+describe.skipIf(PUBLICADAS === 0)('Galería: con fotos', () => {
+  const grandes = LISTA.map((f) => `/galeria/${f.archivo}-grande.webp`)
+
+  it.each(LANGS)('el HTML trae todas las fotos en orden, enlazadas a la grande, sin botones ni visor (%s)', (lang) => {
+    const main = read(pathFor('galeria', lang)).querySelector('main')
+    const enlaces = [...(main?.querySelectorAll('[data-foto] a') ?? [])]
+    expect(enlaces.map((a) => a.getAttribute('href'))).toEqual(grandes)
+    for (const a of enlaces) {
+      const img = a.querySelector('img')
+      expect(img?.getAttribute('alt')?.length, a.getAttribute('href') ?? '').toBeGreaterThan(20)
+      expect(Number(img?.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(img?.getAttribute('height'))).toBeGreaterThan(0)
+    }
+    expect(main?.querySelector('dialog, button')).toBeNull()
+    expect(main?.textContent).not.toContain(dict[lang].galeria.sinFotos.title)
+    expect(readFileSync(fileFor(pathFor('galeria', lang)), 'utf8')).not.toMatch(
+      /\[(EJEMPLO|PENDIENTE|EXAMPLE|PENDING)/i,
+    )
+  })
+
+  it('todos los derivados existen y las miniaturas mayores respetan su presupuesto', () => {
+    for (const { archivo } of LISTA) {
+      for (const sufijo of [...ANCHOS_MINIATURA, 'grande']) {
+        const size = mediaSize(join(BUILD, 'galeria', `${archivo}-${sufijo}.webp`))
+        expect(size, `${archivo}-${sufijo}`).toBeGreaterThan(1_000)
+        if (sufijo === ANCHOS_MINIATURA[1]) expect(size, archivo).toBeLessThanOrEqual(150 * 1024)
+      }
+    }
   })
 })
 

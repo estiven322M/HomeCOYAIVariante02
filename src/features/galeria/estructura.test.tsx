@@ -21,8 +21,8 @@ describe.each([
   it('sin fotos publicadas: cabecera sin collage y aviso con enlace a Eventos', () => {
     renderAt(
       <>
-        <GaleriaHero />
-        <Fotos />
+        <GaleriaHero fotos={[]} />
+        <Fotos fotos={[]} />
       </>,
       path,
     )
@@ -52,10 +52,10 @@ describe.each([
   })
 
   it('la bajada pendiente no se muestra; cuando exista, sí', () => {
-    const { unmount } = renderAt(<GaleriaHero />, path)
+    const { unmount } = renderAt(<GaleriaHero fotos={[]} />, path)
     expect(document.querySelectorAll('section p')).toHaveLength(1) // solo el rótulo
     unmount()
-    renderAt(<GaleriaHero bajada="Una bajada." />, path)
+    renderAt(<GaleriaHero fotos={[]} bajada="Una bajada." />, path)
     expect(screen.getByText('Una bajada.')).toBeInTheDocument()
   })
 

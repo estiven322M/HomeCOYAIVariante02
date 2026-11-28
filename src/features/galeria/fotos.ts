@@ -32,3 +32,7 @@ export function publicarFoto(foto: FotoGaleria, texto: TextoFotoGaleria, nombreE
 }
 
 export const srcSetDe = (foto: FotoPublicada) => foto.miniaturas.map((m) => `${m.src} ${m.ancho}w`).join(', ')
+
+/** «tema · lugar · año o evento»; lo que falte se omite. */
+export const metaDe = (foto: FotoPublicada, tema: string) =>
+  [tema, foto.lugar, foto.evento?.nombre ?? foto.anio].filter(Boolean).join(' · ')
