@@ -90,7 +90,7 @@ describe.each([
     expect([...doc.querySelectorAll('[data-foto] a')].map((a) => a.getAttribute('href'))).toEqual(
       muchas(19).map((f) => f.grande.src),
     )
-    expect(doc.querySelector('button')).toBeNull()
+    expect(doc.body.textContent).not.toContain(t.mas)
   })
 
   it('cada miniatura declara su tamaño, su texto alternativo y carga diferida', () => {
@@ -106,7 +106,7 @@ describe.each([
   it('con una tanda o menos no hay botón', () => {
     renderAt(<Fotos fotos={muchas(TANDA)} />, path)
     expect(enlaces()).toHaveLength(TANDA)
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('button', { name: t.mas })).toBeNull()
   })
 
   it('carga por tandas, al final y en orden; el foco se queda en el botón', async () => {
@@ -124,7 +124,7 @@ describe.each([
     renderAt(<Fotos fotos={muchas(19)} />, path)
     await userEvent.click(screen.getByRole('button', { name: t.mas }))
     expect(enlaces()).toHaveLength(19)
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('button', { name: t.mas })).toBeNull()
     expect(enlaces()[TANDA]).toHaveFocus()
   })
 

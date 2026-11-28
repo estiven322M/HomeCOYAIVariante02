@@ -192,6 +192,40 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M10 1.5 14.5 6 10 10.5 5.5 6Z' fill='none' stroke='%23d9a21b'/%3E%3C/svg%3E")
       repeat-x;
   }
+  /* Chips de tema de la Galería: en móvil, una fila que se desplaza, a sangre (el contenedor lleva px-6) y con relleno
+     vertical para que no recorte el anillo de foco. El degradado marca el lado donde quedan chips: lo gobiernan
+     data-mas-antes y data-mas-despues (useFilaDesplazable). En el HTML, antes de hidratar, solo a la derecha. */
+  @media (max-width: 767px) {
+    .galeria-chips {
+      --desvanecer-antes: 0px;
+      --desvanecer-despues: 2.5rem;
+      overflow-x: auto;
+      margin: -0.375rem -1.5rem;
+      padding: 0.375rem 1.5rem;
+      scroll-padding-inline: 3rem;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--desvanecer-antes),
+        #000 calc(100% - var(--desvanecer-despues)),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--desvanecer-antes),
+        #000 calc(100% - var(--desvanecer-despues)),
+        transparent
+      );
+    }
+    .galeria-chips[data-mas-antes] {
+      --desvanecer-antes: 2.5rem;
+    }
+    .galeria-chips[data-listo]:not([data-mas-despues]) {
+      --desvanecer-despues: 0px;
+    }
+  }
   /* Sección con ancla: el destino queda bajo el encabezado (y bajo la barra interna, que es fija desde md). */
   .anchor-section {
     scroll-margin-top: calc(var(--header-h) + 1rem);

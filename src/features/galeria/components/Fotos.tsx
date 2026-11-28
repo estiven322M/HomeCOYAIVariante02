@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { TEMAS } from '@/content/galeria'
 import { useHydrated } from '@/shared/hooks/useHydrated'
 import { useLang, usePathFor } from '@/shared/i18n'
+import { consultaDe, leerFiltro } from '@/shared/lib/galeria-url'
+import type { EstadoInterfaz } from '@/shared/lib/navegacion'
 import { Button } from '@/shared/ui/Button'
 import { Aviso } from '@/features/galeria/components/Aviso'
+import { Filtros } from '@/features/galeria/components/Filtros'
 import { Mosaico } from '@/features/galeria/components/Mosaico'
+import { SinResultados } from '@/features/galeria/components/SinResultados'
+import { eventosDe, filtrar, opcionesDeFecha, type Filtro } from '@/features/galeria/filtros'
 import type { FotoPublicada } from '@/features/galeria/fotos'
 import { useFotos } from '@/features/galeria/fuente'
 
 /** Fotos por tanda: completa filas parejas con dos y con tres columnas. */
 export const TANDA = 12
 
+/** Sin JavaScript los filtros no harían nada: no se muestran (se ven todas las fotos). */
+const SIN_JAVASCRIPT = '<style>[data-filtros]{display:none}</style>'
+
 /**
- * La sección de las fotos. El HTML prerenderizado las trae todas (sin JavaScript se ven todas); tras hidratar se
- * muestran por tandas. Sin ninguna publicada, un aviso que lleva a Eventos. `fotos` permite probarla.
+ * La sección de las fotos: filtros (en la URL), contador y cuadrícula por tandas. El HTML prerenderizado trae todas las
+ * fotos y no conoce la URL: los filtros y las tandas se aplican después de hidratar. Sin ninguna foto publicada, un
+ * aviso que lleva a Eventos. `fotos` permite probarla.
  */
 export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
   const { t } = useLang()
@@ -20,8 +31,21 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
   const publicadas = useFotos()
   const fotos = props.fotos ?? publicadas
   const hydrated = useHydrated()
-  const [limite, setLimite] = useState(TANDA)
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+
+  const filtro: Filtro = hydrated
+    ? leerFiltro(search, { temas: TEMAS, eventos: eventosDe(fotos).map(([id]) => id) })
+    : {}
+  const clave = consultaDe(filtro)
+  const filtradas = filtrar(fotos, filtro)
+
+  const [tanda, setTanda] = useState({ clave, limite: TANDA })
+  const limite = tanda.clave === clave ? tanda.limite : TANDA
+  /** El contador se anuncia solo tras una acción del visitante, no al cargar. */
+  const [anunciar, setAnunciar] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
+  const todo = useRef<HTMLButtonElement>(null)
   /** Posición de la primera foto de la última tanda, si el foco debe ir a ella porque el botón desaparece. */
   const enfocar = useRef<number | null>(null)
 
@@ -46,17 +70,41 @@ export function Fotos(props: { fotos?: readonly FotoPublicada[] }) {
     )
   }
 
-  const visibles = hydrated ? fotos.slice(0, limite) : fotos
+  const visibles = hydrated ? filtradas.slice(0, limite) : filtradas
+  const { conteo } = t.galeria
+  const plantilla = filtradas.length === 0 ? conteo.ninguna : filtradas.length === 1 ? conteo.una : conteo.varias
+  const contador = plantilla.replace('{visibles}', String(visibles.length)).replace('{total}', String(filtradas.length))
+
+  /** Filtrar reemplaza la entrada del historial, sin mover la página ni el foco (ver shared/lib/navegacion.ts). */
+  const aplicar = (nuevo: Filtro) => {
+    setAnunciar(true)
+    setTanda({ clave: consultaDe(nuevo), limite: TANDA })
+    const state: EstadoInterfaz = { enSitio: true }
+    void navigate({ pathname, search: consultaDe(nuevo) }, { replace: true, preventScrollReset: true, state })
+  }
+  const verTodas = () => {
+    aplicar({})
+    todo.current?.focus() // este botón desaparece: el foco pasa al chip «Todo»
+  }
   const cargarMas = () => {
-    if (limite + TANDA >= fotos.length) enfocar.current = visibles.length
-    setLimite(limite + TANDA)
+    setAnunciar(true)
+    if (limite + TANDA >= filtradas.length) enfocar.current = visibles.length
+    setTanda({ clave, limite: limite + TANDA })
   }
 
   return (
-    <div id="fotos" ref={raiz} className="anchor-section bg-arena-clara pb-12 pt-8 lg:pb-28 lg:pt-18">
+    <div id="fotos" ref={raiz} className="scroll-mt-(--header-h) bg-arena-clara pb-12 pt-8 lg:pb-28 lg:pt-18">
+      <noscript dangerouslySetInnerHTML={{ __html: SIN_JAVASCRIPT }} />
       <div className="mx-auto max-w-6xl px-6">
-        <Mosaico fotos={visibles} />
-        {visibles.length < fotos.length && (
+        <div data-filtros className="mb-5 md:mb-10">
+          <Filtros filtro={filtro} opciones={opcionesDeFecha(fotos, filtro)} onChange={aplicar} todoRef={todo} />
+          <p className="mt-4 text-[0.8125rem] text-carbon/78 md:mt-5">{contador}</p>
+          <p role="status" className="sr-only">
+            {anunciar ? contador : ''}
+          </p>
+        </div>
+        {filtradas.length === 0 ? <SinResultados onVerTodas={verTodas} /> : <Mosaico fotos={visibles} />}
+        {visibles.length < filtradas.length && (
           // Sin anclaje de desplazamiento: al añadir fotos, la página no se mueve para seguir al botón.
           <div className="mt-8 flex items-center gap-6 [overflow-anchor:none] md:mt-12">
             <div aria-hidden className="rombos-separador w-20 opacity-100 max-md:hidden" />

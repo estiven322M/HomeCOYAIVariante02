@@ -50,6 +50,14 @@ describe('FocusOnNavigate', () => {
     }
   })
 
+  it('tampoco al filtrar o abrir el visor cuando la URL traía un ancla, que se quita', async () => {
+    renderAt(<Prueba />, '/galeria/?anio=2025#fotos')
+    for (const nombre of ['filtrar', 'abrir visor', 'atrás']) {
+      const boton = await pulsar(nombre)
+      expect(boton, nombre).toHaveFocus()
+    }
+  })
+
   it.each(['misma página', 'otra página', 'marca en otra página'])('lleva el foco al h1: %s', async (nombre) => {
     renderAt(<Prueba />, '/galeria/')
     await pulsar(nombre)

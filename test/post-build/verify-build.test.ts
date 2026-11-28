@@ -138,7 +138,11 @@ describe.skipIf(PUBLICADAS === 0)('Galería: con fotos', () => {
       expect(Number(img?.getAttribute('width'))).toBeGreaterThan(0)
       expect(Number(img?.getAttribute('height'))).toBeGreaterThan(0)
     }
-    expect(main?.querySelector('dialog, button')).toBeNull()
+    // Los chips van en el HTML (ocultos sin JavaScript); el visor y «Cargar más» solo existen tras hidratar.
+    expect(main?.querySelector('dialog')).toBeNull()
+    expect(main?.textContent).not.toContain(dict[lang].galeria.mas)
+    expect(main?.querySelectorAll('[data-filtros] [aria-pressed="true"]')).toHaveLength(1)
+    expect(main?.querySelector('noscript')).not.toBeNull()
     expect(main?.textContent).not.toContain(dict[lang].galeria.sinFotos.title)
     expect(readFileSync(fileFor(pathFor('galeria', lang)), 'utf8')).not.toMatch(
       /\[(EJEMPLO|PENDIENTE|EXAMPLE|PENDING)/i,
