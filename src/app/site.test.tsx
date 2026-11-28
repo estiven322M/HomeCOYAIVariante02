@@ -140,7 +140,8 @@ describe('enlaces internos', () => {
       for (const { href } of linksByCase.get(c.name) ?? []) {
         if (/^(https?:|mailto:|tel:)/.test(href)) continue
         checked++
-        const [rawPath = '', hash = ''] = href.split('#')
+        const [beforeHash = '', hash = ''] = href.split('#')
+        const [rawPath = ''] = beforeHash.split('?') // los parámetros (filtros) no cambian de página
         const target = rawPath === '' ? normalize(c.path) : normalize(rawPath)
         if (!idsByPath.has(target)) {
           problems.push(`${c.name}: «${href}» no está en la tabla de rutas`)

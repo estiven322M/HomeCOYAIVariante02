@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { dict, type Content, type Lang } from '@/content'
+import { useHydrated } from '@/shared/hooks/useHydrated'
 import { alternatePath, langFromPath, LANGS, NAV_KEYS, pathFor, type RouteKey } from './routes'
 
 export type { Lang }
@@ -42,13 +43,15 @@ export function useNav() {
 export const LANG_NAMES: Record<Lang, string> = { es: 'Español', en: 'English' }
 
 /**
- * La página actual en cada idioma, conservando el #ancla, y cuál es el activo. Es la lógica de todo selector de
- * idioma (encabezado y pie). En la 404 el destino es la portada de cada idioma (ver `alternatePath`).
+ * La página actual en cada idioma, conservando los parámetros (filtros) y el #ancla, y cuál es el activo. Es la lógica
+ * de todo selector de idioma (encabezado y pie). En la 404 el destino es la portada de cada idioma (ver `alternatePath`).
  */
 export function useLangLinks() {
   const { lang } = useLang()
-  const { pathname, hash } = useLocation()
-  return LANGS.map((code) => ({ lang: code, current: code === lang, href: alternatePath(pathname, code, hash) }))
+  const { pathname, search, hash } = useLocation()
+  // El HTML prerenderizado no conoce los parámetros ni el ancla: se añaden después de hidratar.
+  const sufijo = useHydrated() ? search + hash : ''
+  return LANGS.map((code) => ({ lang: code, current: code === lang, href: alternatePath(pathname, code, sufijo) }))
 }
 
 /**
