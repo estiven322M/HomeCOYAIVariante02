@@ -19,6 +19,7 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test && pnpm run build && pnpm run verify:build && pnpm run test:e2e",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "images": "node scripts/images.mjs",
+    "mapa": "node scripts/mapa.mjs && oxfmt src/features/proyectos/mapa-geo.ts",
     "video": "node scripts/video.mjs"
   },
   "dependencies": {
@@ -48,6 +49,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.0",
     "lint-staged": "^17.6.0",
+    "mapshaper": "0.8.14",
     "oxfmt": "^0.77.0",
     "playwright": "^1.65.0",
     "sharp": "^0.35.5",

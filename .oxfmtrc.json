@@ -11,6 +11,7 @@
     "coverage/**",
     "pnpm-lock.yaml",
     "AGENTS.md",
-    "CLAUDE.md"
+    "CLAUDE.md",
+    "assets-src/mapa/*.geojson"
   ]
 }
