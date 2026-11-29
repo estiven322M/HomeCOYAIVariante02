@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap');
 @import 'tailwindcss';
 
+/* Pantallas bajas (un teléfono en horizontal): `short:` */
+@custom-variant short (@media (max-height: 500px));
+
 /* La documentación no es fuente de clases: evita que Tailwind la escanee. */
 @source not "../../../docs";
 @source not "../../../README.md";
@@ -191,6 +194,40 @@
     opacity: 0.6;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M10 1.5 14.5 6 10 10.5 5.5 6Z' fill='none' stroke='%23d9a21b'/%3E%3C/svg%3E")
       repeat-x;
+  }
+  /* Chips de tema de la Galería: en móvil, una fila que se desplaza, a sangre (el contenedor lleva px-6) y con relleno
+     vertical para que no recorte el anillo de foco. El degradado marca el lado donde quedan chips: lo gobiernan
+     data-mas-antes y data-mas-despues (useFilaDesplazable). En el HTML, antes de hidratar, solo a la derecha. */
+  @media (max-width: 767px) {
+    .galeria-chips {
+      --desvanecer-antes: 0px;
+      --desvanecer-despues: 2.5rem;
+      overflow-x: auto;
+      margin: -0.375rem -1.5rem;
+      padding: 0.375rem 1.5rem;
+      scroll-padding-inline: 3rem;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--desvanecer-antes),
+        #000 calc(100% - var(--desvanecer-despues)),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--desvanecer-antes),
+        #000 calc(100% - var(--desvanecer-despues)),
+        transparent
+      );
+    }
+    .galeria-chips[data-mas-antes] {
+      --desvanecer-antes: 2.5rem;
+    }
+    .galeria-chips[data-listo]:not([data-mas-despues]) {
+      --desvanecer-despues: 0px;
+    }
   }
   /* Sección con ancla: el destino queda bajo el encabezado (y bajo la barra interna, que es fija desde md). */
   .anchor-section {
@@ -436,6 +473,15 @@
       transparent 100%
     );
   }
+}
+
+/* ---- Galería: filtro en la URL ----
+   El script de <head> (shared/lib/galeria-boot.ts) marca <html> hasta que el filtro se aplica tras hidratar. Se oculta
+   el mosaico y el contador y, además, lo que va debajo (llamado y pie): al acortarse la lista suben a la pantalla y ese
+   es el salto más grande. */
+html[data-filtro-pendiente] [data-espera-filtro],
+html[data-filtro-pendiente] footer {
+  visibility: hidden;
 }
 
 /* ---- Intro ---- */

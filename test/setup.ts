@@ -40,6 +40,11 @@ window.HTMLMediaElement.prototype.pause = () => {}
 window.HTMLMediaElement.prototype.load = () => {}
 window.scrollTo = () => {}
 
+// jsdom no implementa el diálogo modal (el comportamiento real se prueba en e2e).
+window.HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute('open', '')
+}
+
 beforeEach(() => {
   sessionStorage.setItem('ecoyai-intro-seen', '1')
 })

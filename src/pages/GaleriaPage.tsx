@@ -1,6 +1,17 @@
-import { ProvisionalPage } from '@/shared/ui/ProvisionalPage'
+import { Fotos } from '@/features/galeria/components/Fotos'
+import { GaleriaHero } from '@/features/galeria/components/GaleriaHero'
+import { Llamado } from '@/features/galeria/components/Llamado'
+import { PatternZone } from '@/shared/ui/PatternZone'
 
-/** /galeria/ — provisional: su nombre, su descripción y el aviso (el diseño llegará después). */
+/** /galeria/ */
 export function GaleriaPage() {
-  return <ProvisionalPage pageKey="galeria" />
+  return (
+    <>
+      <PatternZone>
+        <GaleriaHero />
+        <Fotos />
+      </PatternZone>
+      <Llamado />
+    </>
+  )
 }

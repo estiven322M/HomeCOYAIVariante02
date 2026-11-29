@@ -21,6 +21,14 @@ describe('useLangLinks', () => {
     ])
   })
 
+  it('conserva los parámetros de los filtros, que se llaman igual en los dos idiomas', () => {
+    const sufijo = '?tema=territorio&anio=2025#fotos'
+    expect(linksAt(`${pathFor('galeria', 'es')}${sufijo}`)).toEqual([
+      { lang: 'es', current: true, href: `${pathFor('galeria', 'es')}${sufijo}` },
+      { lang: 'en', current: false, href: `${pathFor('galeria', 'en')}${sufijo}` },
+    ])
+  })
+
   it('en la 404 lleva a la portada de cada idioma', () => {
     expect(linksAt(NOT_FOUND.en)).toEqual([
       { lang: 'es', current: false, href: pathFor('home', 'es') },

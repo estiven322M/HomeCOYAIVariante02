@@ -19,6 +19,9 @@ process.env.ECOYAI_FECHA_BUILD ??= new Intl.DateTimeFormat('en-CA', { timeZone: 
  */
 const demoEventos = process.env.EVENTOS_DEMO === '1'
 
+/** Igual para las fotos de la Galería (`GALERIA_DEMO=1 pnpm build`), con imágenes que el sitio ya publica. */
+const demoGaleria = process.env.GALERIA_DEMO === '1'
+
 /** Igual para el contacto y las redes del pie: `FOOTER_DEMO=1` (todos los datos) o `FOOTER_DEMO=parcial`. */
 const demoPie = new Map([
   ['1', 'contacto.demo.ts'],
@@ -48,6 +51,14 @@ export default defineConfig(({ mode }) => {
               {
                 find: /^@\/features\/eventos\/fuente$/,
                 replacement: path.resolve(import.meta.dirname, './src/features/eventos/fuente.demo.ts'),
+              },
+            ]
+          : []),
+        ...(demoGaleria
+          ? [
+              {
+                find: /^@\/features\/galeria\/fuente$/,
+                replacement: path.resolve(import.meta.dirname, './src/features/galeria/fuente.demo.ts'),
               },
             ]
           : []),

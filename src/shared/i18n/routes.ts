@@ -97,10 +97,10 @@ export function isHomePath(pathname: string): boolean {
 }
 
 /**
- * URL de la misma página en otro idioma, conservando el hash. Si la URL actual no es una ruta del sitio (404),
- * la portada del otro idioma (sin hash): la 404 del otro idioma no le sirve a nadie.
+ * URL de la misma página en otro idioma, conservando el sufijo (parámetros y #ancla). Si la URL actual no es una ruta del sitio (404),
+ * la portada del otro idioma (sin sufijo): la 404 del otro idioma no le sirve a nadie.
  */
-export function alternatePath(pathname: string, lang: Lang, hash = ''): string {
+export function alternatePath(pathname: string, lang: Lang, sufijo = ''): string {
   const route = resolveRoute(pathname)
-  return route ? pathFor(route.key, lang) + hash : pathFor('home', lang)
+  return route ? pathFor(route.key, lang) + sufijo : pathFor('home', lang)
 }

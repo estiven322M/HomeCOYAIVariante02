@@ -53,6 +53,7 @@ auto-orientados según EXIF, sin ampliar y sin metadatos. Cada trabajo de la lis
 `assets-src/<página>/` o una imagen ya publicada en `public/`) y un conjunto de anchos. Para añadir imágenes (retratos,
 proyectos…): copia el original a `assets-src/<página>/`, añade una entrada a `JOBS`, ejecuta `pnpm images` y usa los
 derivados con `srcset` y `sizes`. Los trabajos marcados `optional` se omiten mientras falte su original. `grade` aplica un grado de color (`GRADES`: `selva` para fondos con velo, `serie` para fotos de contenido), `tilt` endereza, `crop` recorta y `denoise` alisa el ruido; `IMAGES_NO_GRADE=1` genera los derivados sin grado. `pnpm images hero` regenera solo los trabajos cuyo nombre contiene «hero». Los
+Los de la Galería van aparte (`pnpm images galeria "<carpeta de originales>"`): sus originales no se versionan (ver «Página Galería» en `docs/ARCHITECTURE.md`). Los
 `.webp` van por Git LFS (ver `.gitattributes`). Si una foto sale girada y no trae EXIF, el trabajo admite `rotate` (grados).
 
 ### Git LFS y husky

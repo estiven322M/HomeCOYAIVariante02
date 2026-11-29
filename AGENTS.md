@@ -16,6 +16,7 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
 - `pnpm video <original>` — derivados del video de Eventos; el original no se versiona (ver ARCHITECTURE). `EVENTOS_DEMO=1 pnpm build` = demo con ejemplos, solo local.
 - `FOOTER_DEMO=1 pnpm build` (o `=parcial`) = pie con contacto y redes ficticios, solo local (ver «Pie global» en ARCHITECTURE).
 - `pnpm images` — genera los derivados `.webp` (sharp) a partir de `assets-src/` o `public/`; ver README.
+- `pnpm images galeria "<carpeta>"` — derivados de la Galería; sus originales no se versionan (ver «Página Galería» en ARCHITECTURE). `GALERIA_DEMO=1 pnpm build` = demo con ejemplos, solo local.
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm verify:build` and `pnpm test:e2e` (both after a build; e2e needs Chromium), `pnpm check` (all).
 - Conventional Commits; husky + lint-staged run oxfmt and ESLint on staged files.
 
@@ -27,9 +28,9 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
   `layout/` (`RootLayout` with `<main id="contenido">`, `SideNav`, global `Footer` with its `FooterPaisaje` SVG,
   `FocusOnNavigate`, `Intro`). Footer contact and social links come from `content/contacto.ts`; empty blocks are hidden.
 - `src/pages/` — one component per page; only assembles sections.
-- `src/features/<domain>/components/` — domain code (`home`, `nosotros`, `proyectos`, `salud`, `eventos`). ESLint reads the folders to enforce layer rules. A feature never imports another feature.
+- `src/features/<domain>/components/` — domain code (`home`, `nosotros`, `proyectos`, `salud`, `eventos`, `galeria`). ESLint reads the folders to enforce layer rules. A feature never imports another feature.
 - `src/shared/` — `ui/`, `hooks/`, `lib/`, `i18n/` (language context, `LangSwitch`, **route table `routes.ts`**: pages, `NAV_KEYS`, 404), `intro/`, `styles/`.
-- `src/content/{es,en}/<domain>.ts` — typed copy, namespaced (`t.common`, `t.home`, `t.nosotros`, `t.proyectos`, `t.salud`, `t.eventos`, `t.meta`); `es` defines the type, `en` must `satisfies` it. Leaf layer.
+- `src/content/{es,en}/<domain>.ts` — typed copy, namespaced (`t.common`, `t.home`, `t.nosotros`, `t.proyectos`, `t.salud`, `t.eventos`, `t.galeria`, `t.meta`); `es` defines the type, `en` must `satisfies` it. Leaf layer.
 - `src/env.ts` — typed `VITE_*` variables (`VITE_SITE_INDEXABLE`, `VITE_SITE_URL`).
 - `config/vite-plugins/` — `robots-txt.ts` and the Figma-only plugins (loaded only in a Figma environment).
 - `vite.config.ts` — Tailwind, React Router and robots plugins, plus the `@` alias for `src`.
@@ -47,6 +48,8 @@ Layer rules are enforced by ESLint (`no-restricted-imports`): use the `@` alias 
 - **Adding a page:** see "Cómo añadir una página" in `docs/ARCHITECTURE.md` (table row, route module, page, meta, tests).
 - **The intro belongs to the home page only** and only if the session starts there; `boot-script.ts` and `IntroProvider` must decide the same.
 - **The static HTML must work without JavaScript**: no `inert`/`aria-hidden` on page content.
+- **UI-only navigations** (URL filters, photo viewer) pass `state: { enSitio: true }`, `preventScrollReset` and no hash (see `shared/lib/navegacion.ts`): otherwise focus jumps to the `h1` or the page scrolls to the anchor.
+- **Never read `location.search` during the first render** (the prerendered HTML does not know it): gate it with `useHydrated`.
 - Page metadata comes from `content/{es,en}/meta.ts` through `DocumentHead`; it is not in `index.html` (there is none).
 
 ## Styling

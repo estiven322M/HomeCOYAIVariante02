@@ -9,9 +9,10 @@
 //
 // Uso: pnpm images            (todo)
 //      pnpm images hero       (solo los trabajos cuyo nombre contenga «hero»)
+//      pnpm images galeria "<carpeta de originales>"   (o GALERIA_ORIGINALES; solo con este argumento)
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { stat } from 'node:fs/promises'
+import { stat, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 /**
@@ -202,8 +203,83 @@ const JOBS = [
 const resolveSource = (src) =>
   [src, ...['.webp', '.jpg', '.jpeg', '.png'].map((e) => src + e)].find((f) => existsSync(f))
 
+/**
+ * Galería: archivo original de cada foto (`archivo` en src/content/galeria.ts). Los originales NO se versionan; están en
+ * una carpeta fuera del repositorio (ver docs/ARCHITECTURE.md). Se nombran con su extensión: de algunas fotos hay además
+ * una copia .webp retocada que no se usa.
+ */
+const GALERIA_ORIGINALES = {
+  'taita-victoriano': 'Taita Victoriano Piaguaje.webp',
+  'rio-canoa': '29a rio con canoa.jpeg',
+  'corona-plumas': 'corona_plumas.webp',
+  'escena-bajo-cubierta': 'escena_ritual.webp',
+  'foto-historica-3': 'foto_historica3.webp',
+  'bejuco-vertical': '33a bejuco vertical.jpeg',
+  reunion: 'reunion.webp',
+  'rio-nublado': '30a rio nublado.jpeg',
+  'foto-historica-1': 'foto_historica1.webp',
+  'tronco-bejucos': '34a tronco_bejucos.jpeg',
+  'foto-historica-2': 'foto_historica2.webp',
+}
+/** La miniatura mayor no pasa de este peso: en las fotos con mucho detalle se baja la calidad hasta cumplirlo. */
+const PRESUPUESTO_MINIATURA = 150 * 1024
+
+async function galeria(carpeta) {
+  if (!carpeta || !existsSync(carpeta)) {
+    throw new Error(
+      'Falta la carpeta de originales de la Galería. Uso: pnpm images galeria "<ruta>\\galeria-originales" (o GALERIA_ORIGINALES).',
+    )
+  }
+  // Node carga el .ts directamente (quita los tipos): el módulo no importa nada.
+  const { FOTOS, ANCHOS_MINIATURA, LADO_GRANDE } = await import('../src/content/galeria.ts')
+  const errores = []
+  let total = 0
+  mkdirSync('public/galeria', { recursive: true })
+  for (const foto of FOTOS) {
+    const nombre = GALERIA_ORIGINALES[foto.archivo]
+    const origen = nombre && `${carpeta}/${nombre}`
+    if (!origen || !existsSync(origen)) {
+      errores.push(`${foto.id}: falta el original (${nombre ?? 'sin entrada en GALERIA_ORIGINALES'})`)
+      continue
+    }
+    const base = await sharp(origen).rotate().toBuffer()
+    const derivado = async (sufijo, resize, calidad, tope) => {
+      const { data, info } = await sharp(base)
+        .resize({ ...resize, withoutEnlargement: true })
+        .toBuffer({ resolveWithObject: true })
+      const graded = await (await applyGrade(sharp(data), 'serie', info.width, info.height)).png().toBuffer()
+      let salida
+      for (let q = calidad; ; q -= 6) {
+        salida = await sharp(graded).webp({ quality: q, effort: 5 }).toBuffer({ resolveWithObject: true })
+        if (!tope || salida.data.length <= tope || q - 6 < 36) break
+      }
+      const file = `public/galeria/${foto.archivo}-${sufijo}.webp`
+      await writeFile(file, salida.data)
+      total += salida.data.length
+      console.log(`${file}  ${salida.info.width}×${salida.info.height}  ${await kb(file)}`)
+      return salida
+    }
+    for (const ancho of ANCHOS_MINIATURA) {
+      await derivado(ancho, { width: ancho }, 62, ancho === ANCHOS_MINIATURA.at(-1) ? PRESUPUESTO_MINIATURA : 0)
+    }
+    const { info } = await derivado('grande', { width: LADO_GRANDE, height: LADO_GRANDE, fit: 'inside' }, 72)
+    if (info.width !== foto.ancho || info.height !== foto.alto) {
+      errores.push(
+        `${foto.id}: content dice ${foto.ancho}×${foto.alto} y la versión grande mide ${info.width}×${info.height}`,
+      )
+    }
+  }
+  console.log(`Galería: ${FOTOS.length} fotos, ${(total / 1024 / 1024).toFixed(1)} MB de derivados`)
+  if (errores.length) throw new Error(`Galería:\n  ${errores.join('\n  ')}`)
+}
+
 const only = process.argv[2]
 const kb = async (f) => `${Math.round((await stat(f)).size / 1024)} KB`
+
+if (only === 'galeria') {
+  await galeria(process.argv[3] ?? process.env.GALERIA_ORIGINALES)
+  process.exit(0)
+}
 
 for (const job of JOBS.filter((j) => !only || j.name.includes(only))) {
   const source = resolveSource(job.src)

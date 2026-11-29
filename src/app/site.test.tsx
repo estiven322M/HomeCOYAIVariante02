@@ -139,8 +139,11 @@ describe('enlaces internos', () => {
     for (const c of cases) {
       for (const { href } of linksByCase.get(c.name) ?? []) {
         if (/^(https?:|mailto:|tel:)/.test(href)) continue
+        // Las miniaturas de la Galería enlazan a su versión grande: un archivo, no una página (lo comprueba verify:build).
+        if (/^\/galeria\/[a-z0-9-]+-grande\.webp$/.test(href)) continue
         checked++
-        const [rawPath = '', hash = ''] = href.split('#')
+        const [beforeHash = '', hash = ''] = href.split('#')
+        const [rawPath = ''] = beforeHash.split('?') // los parámetros (filtros) no cambian de página
         const target = rawPath === '' ? normalize(c.path) : normalize(rawPath)
         if (!idsByPath.has(target)) {
           problems.push(`${c.name}: «${href}» no está en la tabla de rutas`)

@@ -3,6 +3,7 @@ import { Links, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-ro
 import { LangFromUrl } from '@/shared/i18n'
 import { langFromPath } from '@/shared/i18n/routes'
 import { INTRO_BOOT_SCRIPT } from '@/shared/intro/boot-script'
+import { FILTRO_BOOT_SCRIPT } from '@/shared/lib/galeria-boot'
 import { IntroProvider } from '@/shared/intro/intro-context'
 import '@/shared/styles/index.css'
 import { DocumentHead } from './DocumentHead'
@@ -22,6 +23,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FILTRO_BOOT_SCRIPT }} />
         <DocumentHead pathname={pathname} />
         <Links />
       </head>
