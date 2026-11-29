@@ -935,59 +935,55 @@ describe('accesibilidad (axe, WCAG A/AA)', () => {
   )
 })
 
-// Foto con el logo oficial (Salud «El llamado» y Proyectos «¿Por qué…?»). La caja es 4:5 por CSS y los logos son SVG
-// versionados en git: las medidas no dependen de la foto (en CI, un puntero de Git LFS).
-describe('logo oficial sobre la foto', () => {
-  const medir = (page: Page) =>
-    page.locator('[data-marca]').evaluate((marca) => {
-      const caja = marca.parentElement!.getBoundingClientRect()
-      const [tigre, titulo] = [...marca.querySelectorAll('img')].map((i) => {
-        const r = i.getBoundingClientRect()
-        return {
-          ancho: r.width,
-          izquierda: (r.left - caja.left) / caja.width,
-          derecha: (r.right - caja.left) / caja.width,
-          arriba: (r.top - caja.top) / caja.height,
-          abajo: (r.bottom - caja.top) / caja.height,
-          cargado: (i as HTMLImageElement).naturalWidth > 0,
-        }
-      })
-      return { proporcion: caja.width / caja.height, tigre: tigre!, titulo: titulo! }
-    })
+// Fotos verticales con los logos incrustados (Salud «El llamado» y Proyectos «¿Por qué…?»): se ven enteras. La caja se
+// dimensiona por CSS, así que las medidas no dependen del archivo (en CI, un puntero de Git LFS).
+describe('foto vertical completa', () => {
+  const CASOS = [
+    { pagina: 'salud', base: '/salud/llamado' },
+    { pagina: 'proyectos', base: '/proyectos/retrato' },
+  ] as const
 
-  it.each(['salud', 'proyectos'] as const)(
-    '%s: tigre arriba a la derecha y logotipo centrado abajo, sin pisar la escena, más pequeños en móvil',
-    async (pagina) => {
-      const anchos: number[][] = []
-      for (const viewport of [
-        { width: 1440, height: 900 },
-        { width: 390, height: 844 },
-      ]) {
-        const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' })
+  it.each(CASOS)(
+    '$pagina: la caja tiene la proporción de la imagen, sin recorte, y no pasa de 360 px de ancho',
+    async ({ pagina, base }) => {
+      for (const [width, height, ancho] of [
+        [1440, 900, 360],
+        [700, 900, 360],
+        [390, 844, 342],
+      ] as const) {
+        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
         const page = await ctx.newPage()
-        await page.goto(BASE + pathFor(pagina, 'es'), { waitUntil: 'networkidle' })
-        await page.locator('[data-marca]').scrollIntoViewIfNeeded()
-        await expect.poll(async () => Object.values(await medir(page)).length).toBe(3)
-        await expect
-          .poll(async () => (await medir(page)).titulo.cargado && (await medir(page)).tigre.cargado)
-          .toBe(true)
-        const { proporcion, tigre, titulo } = await medir(page)
-        expect(proporcion).toBeCloseTo(0.8, 2)
-        // Margen cómodo y esquina superior derecha.
-        expect(1 - tigre.derecha).toBeGreaterThan(0.03)
-        expect(tigre.arriba).toBeGreaterThan(0.02)
-        expect(tigre.izquierda).toBeGreaterThan(0.75)
-        expect(tigre.abajo).toBeLessThan(0.2)
-        // Centrado, y dentro de la franja que las dos fotos dejan libre (de 1/3 a 2/3 del ancho, bajo el 90 %).
-        expect((titulo.izquierda + titulo.derecha) / 2).toBeCloseTo(0.5, 2)
-        expect(titulo.izquierda).toBeGreaterThanOrEqual(0.33)
-        expect(titulo.derecha).toBeLessThanOrEqual(0.67)
-        expect(titulo.arriba).toBeGreaterThanOrEqual(0.9)
-        expect(titulo.abajo).toBeLessThan(0.99)
-        anchos.push([tigre.ancho, titulo.ancho])
+        await page.goto(BASE + pathFor(pagina, 'es'))
+        const caja = await page.locator(`main img[src="${base}-893.webp"]`).evaluate((img) => {
+          const r = img.parentElement!.getBoundingClientRect()
+          return { ancho: r.width, alto: r.height }
+        })
+        expect(caja.ancho).toBeCloseTo(ancho, 0)
+        expect(caja.ancho / caja.alto).toBeCloseTo(893 / 1600, 3)
+        if (width === 1440) {
+          // Centrada en la segunda columna de la rejilla; la ficha de la lengua (Proyectos), con su ancho y posición.
+          const medidas = await page.locator(`main img[src="${base}-893.webp"]`).evaluate((img) => {
+            const seccion = img.closest('section')!
+            const rejilla = seccion.querySelector('.grid')!
+            const inicio =
+              rejilla.children[0]!.getBoundingClientRect().right + parseFloat(getComputedStyle(rejilla).columnGap)
+            const foto = img.parentElement!.getBoundingClientRect()
+            const ficha = seccion.querySelector('[aria-labelledby="ficha-lengua"]')?.getBoundingClientRect()
+            return {
+              columna: (inicio + rejilla.getBoundingClientRect().right) / 2,
+              foto: [foto.left + foto.width / 2, foto.left, foto.width] as const,
+              ficha: ficha && ([ficha.left, ficha.width] as const),
+            }
+          })
+          expect(medidas.foto[0]).toBeCloseTo(medidas.columna, 0)
+          expect(Boolean(medidas.ficha)).toBe(pagina === 'proyectos')
+          if (medidas.ficha) {
+            expect(medidas.ficha[0]).toBeCloseTo(medidas.foto[1], 0)
+            expect(medidas.ficha[1]).toBeCloseTo(medidas.foto[2], 0)
+          }
+        }
         await ctx.close()
       }
-      for (const i of [0, 1]) expect(anchos[1]![i]!).toBeLessThan(anchos[0]![i]!)
     },
   )
 })

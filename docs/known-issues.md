@@ -93,7 +93,7 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
   (`hero.estado.visible: false` en `content/{es,en}/proyectos.ts`) hasta que se confirmen los estados («en construcción», «en
   desarrollo», «en diseño»); basta cambiar ese valor para mostrarla. (3) **Faltan 5 fotos** (`assets-src/proyectos/`: hero, 3 tarjetas
   y fondo del llamado): se ven marcadores sin texto; al llegar hay que escribir el texto alternativo de las tarjetas
-  (hoy `''`). La de «¿Por qué es importante…?» ya está (ver «Foto con logo» en ARCHITECTURE). (4) «Ten-Year Plan for Native Languages 2022–2032» es una traducción propia de «Plan Decenal de Lenguas
+  (hoy `''`). La de «¿Por qué es importante…?» ya está (ver «Fotos verticales con logos» en ARCHITECTURE). (4) «Ten-Year Plan for Native Languages 2022–2032» es una traducción propia de «Plan Decenal de Lenguas
   Nativas»: no la hemos visto en una fuente oficial en inglés. (5) «At critical risk of disappearing» describe el estado de la lengua
   sin usar una categoría oficial (p. ej. del Atlas de la UNESCO), que no hemos verificado. (6) El hero de Salud en móvil crece
   25–58 px respecto a antes por el cambio de `PageHero` a altura mínima (corrige el eyebrow bajo el encabezado fijo); quedan unas

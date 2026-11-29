@@ -77,16 +77,15 @@ describe('feature proyectos', () => {
   })
 
   it.each(langs)(
-    'solo hay foto en «por qué», con el logo encima; lo demás son marcadores sin texto (%s)',
+    'solo hay foto en «por qué», entera y sin nada superpuesto; lo demás son marcadores sin texto (%s)',
     (lang, path) => {
       const { container } = renderAt(<Pagina lang={lang} />, path)
-      const marca = container.querySelector('[data-marca]')!
-      expect(marca).toHaveAttribute('aria-hidden', 'true')
-      const fotos = [...container.querySelectorAll('img')].filter((i) => !i.closest('[data-marca]'))
+      const fotos = [...container.querySelectorAll('img')]
       expect(fotos).toHaveLength(1)
       expect(fotos[0]).toHaveAttribute('alt', dict[lang].proyectos.items[0].porQue.retratoAlt)
       expect(fotos[0]).toHaveAttribute('src', '/proyectos/retrato-893.webp')
-      expect(fotos[0]!.parentElement).toContainElement(marca as HTMLElement)
+      expect(fotos[0]).toHaveAttribute('height', '1600')
+      expect(fotos[0]!.parentElement!.children).toHaveLength(1)
     },
   )
 

@@ -2,14 +2,12 @@ import type { Proyecto } from '@/content/es/proyectos'
 import { IMAGES } from '@/features/proyectos/images'
 import { Diamond } from '@/shared/ui/Diamond'
 import { FillImage } from '@/shared/ui/FillImage'
-import { MarcaSobreFoto } from '@/shared/ui/MarcaSobreFoto'
 import { PatternZone } from '@/shared/ui/PatternZone'
 import { SubTitle } from '@/shared/ui/SubTitle'
 import { TextoCorrido } from '@/shared/ui/TextoCorrido'
 
 /**
- * «¿Por qué es importante…?»: dos párrafos de texto corrido (justificados), la cita, la foto 4:5 (con el logo encima)
- * y la ficha de la
+ * «¿Por qué es importante…?»: dos párrafos de texto corrido (justificados), la cita, la foto vertical completa y la ficha de la
  * lengua (a la izquierda, no justificada). Zona clara con el patrón lateral.
  */
 export function PorQue({ data }: { data: Proyecto['porQue'] }) {
@@ -29,15 +27,14 @@ export function PorQue({ data }: { data: Proyecto['porQue'] }) {
             <p className="mt-5 font-serif text-heading font-light italic text-chagra">{data.quote}</p>
           </blockquote>
         </div>
-        <div>
-          <figure className="relative aspect-[4/5] w-full overflow-hidden bg-tierra-suave">
+        <div className="md:w-full md:max-w-[360px] md:justify-self-center">
+          <figure className="relative mx-auto aspect-[893/1600] w-full max-w-[360px] overflow-hidden bg-tierra-suave">
             <FillImage
               spec={IMAGES.retrato}
               tone="claro"
-              sizes="(min-width: 768px) 460px, calc(100vw - 48px)"
+              sizes="(min-width: 408px) 360px, calc(100vw - 48px)"
               alt={data.retratoAlt}
             />
-            {IMAGES.retrato.available && <MarcaSobreFoto />}
           </figure>
           <section aria-labelledby="ficha-lengua" className="mt-6 border border-huito/15 bg-arena-clara p-6 md:p-8">
             <h3 id="ficha-lengua" className="text-caption uppercase tracking-[0.3em] text-tierra">
