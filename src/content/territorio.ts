@@ -19,3 +19,24 @@ export const MUNICIPIOS = {
 } as const
 
 export type MunicipioId = keyof typeof MUNICIPIOS
+
+/** Los cuatro municipios donde opera ÉCOYAI, con sus resguardos y cabildos. */
+export type Presencia = {
+  municipio: 'puerto-asis' | 'puerto-leguizamo' | 'orito' | 'mocoa'
+  resguardos: string[]
+  cabildos: string[]
+}
+
+/** Presencia de cada proyecto, por `slug`, en el orden en que se muestra. Nombres propios: no se traducen. */
+export const PRESENCIA: Record<string, Presencia[]> = {
+  'lengua-siona': [
+    {
+      municipio: 'puerto-asis',
+      resguardos: ['Suiya', 'Gonzaya (Buenavista)', 'Yocorobë', 'Po Piyuya'],
+      cabildos: ['Sitara', 'Nuevo Amanecer'],
+    },
+    { municipio: 'puerto-leguizamo', resguardos: ['To’ntoya', 'Zu’uña', 'Gonza Cunti'], cabildos: ['Gaoya'] },
+    { municipio: 'orito', resguardos: [], cabildos: ['Tëntëya'] },
+    { municipio: 'mocoa', resguardos: [], cabildos: ['Jai Ziaya Bain'] },
+  ],
+}

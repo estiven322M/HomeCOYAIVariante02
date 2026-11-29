@@ -9,7 +9,6 @@ import { NBSP, type Proyecto } from '@/content/es/proyectos'
 import { LangFromUrl } from '@/shared/i18n'
 import { pathFor } from '@/shared/i18n/routes'
 import { Proyectos } from './components/Proyectos'
-import { MAPAS } from './mapa'
 
 const langs = [
   ['es', '/proyectos/'],
@@ -103,35 +102,58 @@ describe('feature proyectos', () => {
   })
 })
 
-describe('resguardos: desplegable y mapa', () => {
-  const nombres = (MAPAS['lengua-siona']?.resguardos ?? []).map((g) => g.name)
+describe('resguardos y cabildos: lista por municipio', () => {
+  // Nombres escritos aquí a propósito: fijan la grafía (ë y ’) y el orden aprobados.
+  const ESPERADO = [
+    ['Puerto Asís', ['Suiya', 'Gonzaya (Buenavista)', 'Yocorob\u00eb', 'Po Piyuya'], ['Sitara', 'Nuevo Amanecer']],
+    ['Puerto Leguízamo', ['To\u2019ntoya', 'Zu\u2019uña', 'Gonza Cunti'], ['Gaoya']],
+    ['Orito', [], ['T\u00ebnt\u00ebya']],
+    ['Mocoa', [], ['Jai Ziaya Bain']],
+  ] as const
+  const CONTEOS = ['4 resguardos · 2 cabildos', '3 resguardos · 1 cabildo', '1 cabildo', '1 cabildo']
+  const botones = () => ESPERADO.map(([m]) => screen.getByRole('button', { name: new RegExp(`^${m}`) }))
+
+  it.each(langs)('cuatro municipios en orden, con sus conteos y todos cerrados (%s)', (lang, path) => {
+    renderAt(<Pagina lang={lang} />, path)
+    const d = dict[lang].proyectos.items[0].resguardos
+    expect(screen.getByRole('heading', { level: 2, name: d.title })).toBeInTheDocument()
+    botones().forEach((b, i) => {
+      expect(b).toHaveAttribute('aria-expanded', 'false')
+      expect(b).toHaveTextContent(`${ESPERADO[i]![0]}${CONTEOS[i]}`)
+    })
+    expect(botones().map((b) => b.id)).toEqual(
+      [...document.querySelectorAll('button[id^="municipio-"]')].map((b) => b.id),
+    )
+  })
 
   it.each(langs)(
-    'el desplegable sale abierto con todos los resguardos y se opera con el teclado (%s)',
+    'al abrir salen sus grupos (solo los que existen) y solo queda uno abierto (%s)',
     async (lang, path) => {
-      renderAt(<Pagina lang={lang} />, path)
-      const d = dict[lang].proyectos.items[0].resguardos
-      const boton = screen.getByRole('button', { name: d.disclosure })
-      expect(boton).toHaveAttribute('aria-expanded', 'true')
-      expect(boton.closest('h3')).not.toBeNull()
-      const panel = document.getElementById(boton.getAttribute('aria-controls') ?? '')
-      expect(panel).not.toBeNull()
-      expect(panel).not.toHaveAttribute('hidden')
-      for (const n of nombres) expect(within(panel as HTMLElement).getByText(n)).toBeInTheDocument()
-      expect(within(panel as HTMLElement).getAllByRole('listitem')).toHaveLength(nombres.length)
-
       const user = userEvent.setup()
-      boton.focus()
-      await user.keyboard('{Enter}')
-      expect(boton).toHaveAttribute('aria-expanded', 'false')
-      expect(panel).toHaveAttribute('hidden')
+      renderAt(<Pagina lang={lang} />, path)
+      const { grupos } = dict[lang].proyectos.items[0].resguardos
+      for (const [i, [municipio, resguardos, cabildos]] of ESPERADO.entries()) {
+        const boton = botones()[i]!
+        boton.focus()
+        await user.keyboard('{Enter}')
+        expect(botones().map((b) => b.getAttribute('aria-expanded'))).toEqual(ESPERADO.map((_, j) => String(i === j)))
+        const panel = screen.getByRole('region', { name: new RegExp(`^${municipio}`) })
+        const titulos = within(panel).getAllByRole('heading', { level: 4 })
+        expect(titulos.map((h) => h.textContent)).toEqual(
+          resguardos.length ? [grupos.resguardos, grupos.cabildos] : [grupos.cabildos],
+        )
+        expect(
+          within(panel)
+            .getAllByRole('listitem')
+            .map((li) => li.textContent),
+        ).toEqual([...resguardos, ...cabildos])
+      }
       await user.keyboard(' ')
-      expect(boton).toHaveAttribute('aria-expanded', 'true')
-      expect(panel).not.toHaveAttribute('hidden')
+      expect(botones().map((b) => b.getAttribute('aria-expanded'))).toEqual(ESPERADO.map(() => 'false'))
     },
   )
 
-  it('sin JavaScript (HTML del servidor) el desplegable de resguardos sale abierto con su lista', () => {
+  it('sin JavaScript (HTML del servidor) todos los paneles salen abiertos', () => {
     const html = renderToString(
       <MemoryRouter initialEntries={['/proyectos/']}>
         <LangFromUrl>
@@ -139,31 +161,20 @@ describe('resguardos: desplegable y mapa', () => {
         </LangFromUrl>
       </MemoryRouter>,
     )
-    expect(html).toContain('id="resguardos-btn"')
-    expect(html).toMatch(/id="resguardos-btn"[^>]*aria-expanded="true"/)
-    expect(html).not.toMatch(/<div id="resguardos-panel"[^>]*hidden/)
-    for (const n of nombres) expect(html).toContain(n)
+    expect(html.match(/aria-controls="municipio-[a-z-]+-panel"/g)).toHaveLength(4)
+    expect(html).not.toMatch(/id="municipio-[a-z-]+-panel"[^>]*hidden/)
+    for (const [, resguardos, cabildos] of ESPERADO)
+      for (const n of [...resguardos, ...cabildos]) expect(html).toContain(n)
   })
 
-  it.each(langs)('el mapa es una imagen con descripción que nombra todos los resguardos y ríos (%s)', (lang, path) => {
-    const { container } = renderAt(<Pagina lang={lang} />, path)
-    const d = dict[lang].proyectos.items[0].resguardos.mapa
-    const mapa = screen.getByRole('img', { name: d.desc })
-    expect(mapa.tagName.toLowerCase()).toBe('svg')
-    for (const n of nombres) expect(d.desc).toContain(n)
-    // Un rombo por resguardo (los de la lista del desplegable son <span>, no <path> del SVG).
-    expect(mapa.querySelectorAll('g.fill-ocre path')).toHaveLength(nombres.length)
-    for (const rio of Object.values(d.rios)) expect(mapa.textContent).toContain(rio)
-    expect(container.textContent).toContain(d.nota)
-  })
-
-  it('cada río del mapa tiene su nombre en los dos idiomas y cada proyecto tiene mapa', () => {
-    for (const lang of ['es', 'en'] as const)
-      for (const p of dict[lang].proyectos.items) {
-        const mapa = MAPAS[p.slug]
-        expect(mapa).toBeDefined()
-        for (const r of mapa?.rios ?? []) expect(p.resguardos.mapa.rios[r.id]).toBeTruthy()
-      }
+  it('la ficha de la lengua nombra los cuatro municipios y no quedan los resguardos anteriores', () => {
+    for (const lang of ['es', 'en'] as const) {
+      const p = dict[lang].proyectos.items[0]
+      const fila = p.porQue.ficha.rows.find((r) => r.value.startsWith('Puerto'))!
+      for (const [m] of ESPERADO) expect(fila.value).toContain(m)
+    }
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    for (const n of ['Santa Cruz de Piñuña Blanco', 'El Hacha']) expect(container.textContent).not.toContain(n)
   })
 })
 
@@ -180,7 +191,7 @@ describe('compromiso y llamado a la acción', () => {
     expect(conRango.length).toBeGreaterThan(0) // la prueba no puede pasar en vacío
     expect(rangos).toHaveLength(conRango.length)
     for (const r of rangos) expect(r).toMatch(/^\d{4}–\d{4}$/)
-    const icons = container.querySelectorAll('ul svg')
+    const icons = container.querySelectorAll('ul svg:not(button svg)')
     expect(icons).toHaveLength(4)
     for (const svg of icons) expect(svg).toHaveAttribute('aria-hidden', 'true')
   })

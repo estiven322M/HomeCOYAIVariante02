@@ -41,7 +41,7 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
           title: 'Language profile',
           rows: [
             { label: 'Language family', value: 'Western Tukanoan' },
-            { label: 'Municipalities', value: 'Puerto Asís and Puerto Leguízamo' },
+            { label: 'Municipalities', value: 'Puerto Asís, Puerto Leguízamo, Orito and Mocoa' },
             { label: 'Rivers', value: 'Putumayo, Piñuña Blanco and Cuehembí' },
             { label: 'Status', value: 'At critical risk of disappearing', destacado: true },
           ],
@@ -75,13 +75,11 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
       },
       resguardos: {
         label: 'Territory',
-        title: 'The resguardos',
-        disclosure: 'See the participating resguardos',
-        mapa: {
-          rios: { putumayo: 'Putumayo River', pinuna: 'Piñuña Blanco River', cuehembi: 'Cuehembí River' },
-          caption: 'Illustrative map',
-          nota: 'Drawing not to scale; it does not show exact locations.',
-          desc: 'Illustrative map, not to scale: the Putumayo River runs from west to east and is joined by the Piñuña Blanco and Cuehembí rivers; the Buenavista, Piñuña Blanco, Santa Cruz de Piñuña Blanco and El Hacha resguardos appear as ochre diamonds next to the rivers.',
+        title: 'Resguardos and cabildos',
+        grupos: { resguardos: 'Resguardos', cabildos: 'Cabildos' },
+        conteo: {
+          resguardos: { uno: 'resguardo', varios: 'resguardos' },
+          cabildos: { uno: 'cabildo', varios: 'cabildos' },
         },
       },
       compromiso: {

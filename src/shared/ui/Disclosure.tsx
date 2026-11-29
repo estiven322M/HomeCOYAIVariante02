@@ -62,10 +62,12 @@ export function Disclosure({
   )
 }
 
-/** Signo + (cerrado) o − (abierto) de un acordeón, dentro de un recuadro de 28 px. Hereda el color del texto. */
-export function PlusMinus({ open }: { open: boolean }) {
+/** Signo + (cerrado) o − (abierto) de un acordeón, en un recuadro de 28 px o un círculo de 42 px. Hereda el color. */
+export function PlusMinus({ open, redondo = false }: { open: boolean; redondo?: boolean }) {
   return (
-    <span className="grid size-7 place-items-center border border-current/40">
+    <span
+      className={`grid place-items-center border border-current/40 ${redondo ? 'size-[42px] rounded-full' : 'size-7'}`}
+    >
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d={open ? 'M2 7H12' : 'M2 7H12M7 2V12'} />
       </svg>

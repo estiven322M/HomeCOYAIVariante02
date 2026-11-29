@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { dict } from '@/content'
+import { PRESENCIA } from '@/content/territorio'
 import { LANGS, NAV_KEYS, NOT_FOUND, ROUTES, pathFor, type RouteKey } from '@/shared/i18n/routes'
 
 const PORT = 4199
@@ -1146,46 +1147,43 @@ describe.each([
   })
 })
 
-// Proyectos: desplegable de resguardos (abierto al cargar, con teclado, sin JavaScript), mapa con descripción, «Zio Bain»
-// sin partir en el título, sin scroll horizontal a 390 px y el llamado a la acción que lleva a Donaciones / Alianzas.
+// Proyectos: resguardos y cabildos (acordeón por municipio, con teclado y sin JavaScript), «Zio Bain» sin partir en el
+// título, sin scroll horizontal a 390 px y el llamado a la acción que lleva a Donaciones / Alianzas.
 describe.each([
   ['es', pathFor('proyectos', 'es')],
   ['en', pathFor('proyectos', 'en')],
 ] as const)('Proyectos · %s', (lang, path) => {
   const p = dict[lang].proyectos.items[0]
-  const toggle = (page: Page) => page.getByRole('button', { name: p.resguardos.disclosure })
+  const botones = (page: Page) => page.locator('button[id^="municipio-"]')
+  const abiertos = (page: Page) => botones(page).evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-expanded')))
 
-  it('el desplegable de resguardos está abierto al cargar y se opera con el teclado', async () => {
+  it('municipios cerrados al cargar; con el teclado se abre uno solo a la vez', async () => {
     const page = await (await context()).newPage()
     await page.goto(BASE + path, { waitUntil: 'networkidle' })
-    expect(await toggle(page).getAttribute('aria-expanded')).toBe('true')
-    expect(await page.locator('#resguardos-panel').isVisible()).toBe(true)
-    await toggle(page).focus()
+    expect(await abiertos(page)).toEqual(['false', 'false', 'false', 'false'])
+    await botones(page).first().focus()
     await page.keyboard.press('Enter')
-    expect(await toggle(page).getAttribute('aria-expanded')).toBe('false')
-    expect(await page.locator('#resguardos-panel').isVisible()).toBe(false)
+    expect(await abiertos(page)).toEqual(['true', 'false', 'false', 'false'])
+    expect(await page.locator('#municipio-puerto-asis-panel').isVisible()).toBe(true)
+    await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
-    expect(await page.locator('#resguardos-panel').isVisible()).toBe(true)
+    expect(await abiertos(page)).toEqual(['false', 'true', 'false', 'false'])
+    await page.keyboard.press('Space')
+    expect(await abiertos(page)).toEqual(['false', 'false', 'false', 'false'])
     await page.context().close()
   })
 
-  it('sin JavaScript el desplegable está abierto con la lista de resguardos', async () => {
+  it('sin JavaScript se ven todos los paneles con sus nombres', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false })
     const page = await ctx.newPage()
     await page.goto(BASE + path)
-    expect(await page.locator('#resguardos-panel').isVisible()).toBe(true)
-    for (const name of ['Buenavista', 'Piñuña Blanco', 'El Hacha', 'Santa Cruz de Piñuña Blanco'])
-      expect(await page.locator('#resguardos-panel').getByText(name, { exact: true }).isVisible(), name).toBe(true)
+    for (const m of PRESENCIA['lengua-siona']!) {
+      const panel = page.locator(`#municipio-${m.municipio}-panel`)
+      for (const name of [...m.resguardos, ...m.cabildos])
+        expect(await panel.getByText(name, { exact: true }).isVisible(), name).toBe(true)
+    }
+    expect(await page.getByRole('heading', { level: 2, name: p.resguardos.title }).isVisible()).toBe(true)
     await ctx.close()
-  })
-
-  it('el mapa es una imagen con su descripción accesible', async () => {
-    const page = await (await context()).newPage()
-    await page.goto(BASE + path, { waitUntil: 'networkidle' })
-    const map = page.getByRole('img', { name: p.resguardos.mapa.desc })
-    expect(await map.count()).toBe(1)
-    expect(await map.evaluate((e) => e.tagName.toLowerCase())).toBe('svg')
-    await page.context().close()
   })
 
   it('a 390 px: sin scroll horizontal, «Zio Bain» no se parte en el h1 y no hay textos entre corchetes', async () => {
