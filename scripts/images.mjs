@@ -72,9 +72,10 @@ async function applyGrade(img, gradeName, width, height) {
 }
 
 /**
- * @type {{ name: string, src: string, out: string, widths: number[], quality?: number, rotate?: number, tilt?: number, denoise?: number, optional?: boolean, grade?: string,
+ * @type {{ name: string, src: string, out: string, widths: number[], quality?: number, rotate?: number, tilt?: number, denoise?: number, optional?: boolean, grade?: string, fiel?: boolean,
  *   crop?: { left: number, top: number, width: number, height: number } }[]}
  * `denoise`: tamaño de la ventana del filtro de mediana (3 = suave) tras escalar; para fotos con mucho ruido (teléfono) que, si no, pesan demasiado.
+ * `fiel`: solo cambio de tamaño y formato: sin grado, recorte, giro ni filtro, y con el perfil de color (ICC) del original.
  * `tilt`: grados para enderezar (positivo = giro horario); la imagen se gira y `crop` se expresa sobre el lienzo ya girado.
  */
 const JOBS = [
@@ -127,15 +128,14 @@ const JOBS = [
     crop: { left: 18, top: 23, width: 1260, height: 936 }, // lo justo para quitar los bordes del giro (lienzo 1297×982)
   },
   {
-    // El original ya es el recorte 4:5 (893×1116) sin los logos incrustados de la imagen entregada; el logo oficial va
-    // por código encima (shared/ui/MarcaSobreFoto). No se amplía.
+    // La imagen se publica tal cual la entregó la organización (893×1600, con sus logos): ver «fiel».
     name: 'salud-llamado',
     src: 'assets-src/salud/llamado',
     out: 'public/salud/llamado',
     widths: [480, 893],
-    quality: 66,
+    quality: 86,
     optional: true,
-    grade: 'serie',
+    fiel: true,
   },
   {
     name: 'salud-practica-1',
@@ -186,14 +186,14 @@ const JOBS = [
     grade: 'selva',
   },
   {
-    // Como salud-llamado: recorte 4:5 sin los logos incrustados; no se amplía.
+    // Como salud-llamado: tal cual se entregó.
     name: 'proyectos-retrato',
     src: 'assets-src/proyectos/retrato',
     out: 'public/proyectos/retrato',
     widths: [480, 893],
-    quality: 66,
+    quality: 86,
     optional: true,
-    grade: 'serie',
+    fiel: true,
   },
   ...['1-corpus', '2-ia', '3-formacion'].map((n) => ({
     name: `proyectos-frente-${n}`,
@@ -308,6 +308,22 @@ for (const job of JOBS.filter((j) => !only || j.name.includes(only))) {
   }
   job.src = source
   const meta = await sharp(job.src).metadata()
+  if (job.fiel) {
+    // Directo del original a WebP: los búferes intermedios de abajo volverían a comprimir (en el formato del original) y
+    // perderían el perfil de color. `smartSubsample` cuida los bordes de color intenso (los logos).
+    for (const width of job.widths) {
+      const file = `${job.out}-${width}.webp`
+      mkdirSync(dirname(file), { recursive: true })
+      const info = await sharp(job.src)
+        .rotate() // orientación EXIF
+        .resize({ width, withoutEnlargement: true })
+        .keepIccProfile()
+        .webp({ quality: job.quality, effort: 5, smartSubsample: true })
+        .toFile(file)
+      console.log(`${file}  ${info.width}×${info.height}  ${await kb(file)}  (origen ${meta.width}×${meta.height})`)
+    }
+    continue
+  }
   // Orientación, enderezado y recorte se hacen una vez (en memoria); después se escala a cada ancho.
   let base = sharp(job.src).rotate(job.rotate) // sin argumento: según EXIF; con `rotate`: grados explícitos
   if (job.tilt) base = sharp(await base.toBuffer()).rotate(job.tilt, { background: '#000' })
