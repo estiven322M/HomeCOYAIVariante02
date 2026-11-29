@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dict } from '@/content'
 import { ANCHOS_MINIATURA, FOTOS, type FotoGaleria } from '@/content/galeria'
+import { MUNICIPIOS, PRESENCIA } from '@/content/territorio'
 import { ATRIBUTO_PENDIENTE, FILTRO_BOOT_SCRIPT } from '@/shared/lib/galeria-boot'
 import {
   LANGS,
@@ -193,6 +194,40 @@ describe('Salud y Proyectos: foto vertical con sus logos', () => {
       expect(foto?.parentElement?.children).toHaveLength(1)
     },
   )
+})
+
+describe.each(LANGS)('Proyectos: resguardos, cabildos y mapa (%s)', (lang) => {
+  const html = readFileSync(fileFor(pathFor('proyectos', lang)), 'utf8')
+  const doc = read(pathFor('proyectos', lang))
+  const svg = html.match(/<svg[^>]*aria-labelledby="mapa-putumayo-titulo"[\s\S]*?<\/svg>/)?.[0] ?? ''
+  const m = dict[lang].proyectos.items[0].resguardos.mapa
+
+  it('el SVG completo del mapa va en el HTML y pesa menos de 26 000 bytes', () => {
+    expect(svg).toContain(`<title id="mapa-putumayo-titulo">${m.titulo}</title>`)
+    expect(Buffer.byteLength(svg)).toBeLessThan(26_000)
+    const formas = [...doc.querySelectorAll('main [data-municipio]')].map((e) => e.getAttribute('data-municipio'))
+    expect(formas.sort()).toEqual(Object.keys(MUNICIPIOS).sort())
+  })
+
+  it('sin JavaScript: los cuatro paneles visibles, con todos sus resguardos y cabildos', () => {
+    for (const p of PRESENCIA['lengua-siona']!) {
+      const panel = doc.getElementById(`municipio-${p.municipio}-panel`)!
+      expect(panel.hasAttribute('hidden')).toBe(false)
+      expect([...panel.querySelectorAll('li')].map((li) => li.textContent)).toEqual([...p.resguardos, ...p.cabildos])
+    }
+  })
+
+  it('leyenda y crédito con sus enlaces; sin «Mapa de referencia» ni resguardos anteriores', () => {
+    const figura = doc.querySelector('main figure:has([data-credito])')!
+    for (const t of Object.values(m.leyenda)) expect(figura.textContent).toContain(t)
+    expect([...figura.querySelectorAll('[data-credito] a')].map((e) => e.getAttribute('href'))).toEqual([
+      'https://www.dane.gov.co',
+      'https://creativecommons.org/licenses/by/4.0/',
+      'https://www.openstreetmap.org/copyright',
+    ])
+    const texto = doc.querySelector('main')!.textContent
+    expect(texto).not.toMatch(/Mapa de referencia|Reference map|Santa Cruz de Piñuña|El Hacha/i)
+  })
 })
 
 describe('build/client', () => {

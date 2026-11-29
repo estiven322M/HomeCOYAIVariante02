@@ -1,8 +1,8 @@
 // Contenido en español (fuente de verdad: define el tipo que debe cumplir el inglés).
 // Página «Proyectos» (/proyectos/). El contenido es una LISTA de proyectos (cada uno con su `slug`): hoy la página
 // muestra el único proyecto; cuando llegue otro, /proyectos/ podrá ser un índice y cada proyecto tendrá su ruta
-// sin reescribir componentes. La geometría del mapa (ríos y posición de los resguardos) NO va aquí: está en
-// `features/proyectos/mapa.ts`; aquí solo lo traducible (nombres de ríos, leyenda y descripción accesible).
+// sin reescribir componentes. Los nombres de municipios, resguardos y cabildos no dependen del idioma: están en
+// `content/territorio.ts`.
 
 /**
  * Espacio de no separación: une «Zio» y «Bain» en los títulos para que el nombre no se parta entre dos líneas. Solo en
@@ -40,13 +40,20 @@ export type Proyecto = {
   resguardos: {
     label: string
     title: string
-    disclosure: string
+    /** Rótulos de los dos grupos de cada municipio. */
+    grupos: { resguardos: string; cabildos: string }
+    /** Palabra de cada conteo («4 resguardos · 1 cabildo»): singular y plural. */
+    conteo: { resguardos: { uno: string; varios: string }; cabildos: { uno: string; varios: string } }
     mapa: {
-      /** Nombre de cada río por su `id` en `features/proyectos/mapa.ts`. */
-      rios: Record<string, string>
-      caption: string
-      nota: string
+      /** Nombre y descripción accesibles del mapa. */
+      titulo: string
       desc: string
+      rio: string
+      /** Rótulo del mapa de ubicación. */
+      pais: string
+      leyenda: { destacados: string; otros: string }
+      /** Partes traducibles del crédito de las fuentes (la cita del DANE y las licencias van en el componente). */
+      credito: { limites: string; adaptacion: string; rio: string; osm: string }
     }
   }
   compromiso: {
@@ -97,7 +104,7 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
           title: 'Ficha de la lengua',
           rows: [
             { label: 'Familia lingüística', value: 'Tukano Occidental' },
-            { label: 'Municipios', value: 'Puerto Asís y Puerto Leguízamo' },
+            { label: 'Municipios', value: 'Puerto Asís, Puerto Leguízamo, Orito y Mocoa' },
             { label: 'Ríos', value: 'Putumayo, Piñuña Blanco y Cuehembí' },
             { label: 'Estado', value: 'Riesgo crítico de desaparición', destacado: true },
           ],
@@ -131,13 +138,24 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
       },
       resguardos: {
         label: 'Territorio',
-        title: 'Los resguardos',
-        disclosure: 'Ver los resguardos participantes',
+        title: 'Resguardos y cabildos',
+        grupos: { resguardos: 'Resguardos', cabildos: 'Cabildos' },
+        conteo: {
+          resguardos: { uno: 'resguardo', varios: 'resguardos' },
+          cabildos: { uno: 'cabildo', varios: 'cabildos' },
+        },
         mapa: {
-          rios: { putumayo: 'Río Putumayo', pinuna: 'Río Piñuña Blanco', cuehembi: 'Río Cuehembí' },
-          caption: 'Mapa ilustrativo',
-          nota: 'Dibujo sin escala; no muestra ubicaciones exactas.',
-          desc: 'Mapa ilustrativo, no a escala: el río Putumayo corre de oeste a este y recibe los ríos Piñuña Blanco y Cuehembí; los resguardos Buenavista, Piñuña Blanco, Santa Cruz de Piñuña Blanco y El Hacha aparecen como rombos ocre junto a los ríos.',
+          titulo: 'Mapa de los municipios del Putumayo',
+          desc: 'Trece municipios, con Puerto Asís, Puerto Leguízamo, Orito y Mocoa destacados; el río Putumayo y la ubicación del departamento en Colombia. La lista detalla sus resguardos y cabildos.',
+          rio: 'Río Putumayo',
+          pais: 'Colombia',
+          leyenda: { destacados: 'Municipios donde opera ÉCOYAI', otros: 'Otros municipios del Putumayo' },
+          credito: {
+            limites: 'Límites:',
+            adaptacion: 'simplificados',
+            rio: 'Río:',
+            osm: '© colaboradores de OpenStreetMap',
+          },
         },
       },
       compromiso: {

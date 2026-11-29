@@ -1,15 +1,16 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderAt } from '@test/render'
 import { dict } from '@/content'
 import { NBSP, type Proyecto } from '@/content/es/proyectos'
+import { MUNICIPIOS } from '@/content/territorio'
 import { LangFromUrl } from '@/shared/i18n'
 import { pathFor } from '@/shared/i18n/routes'
 import { Proyectos } from './components/Proyectos'
-import { MAPAS } from './mapa'
+import { ESPERA_CURSOR } from './usePunteroMapa'
 
 const langs = [
   ['es', '/proyectos/'],
@@ -103,35 +104,58 @@ describe('feature proyectos', () => {
   })
 })
 
-describe('resguardos: desplegable y mapa', () => {
-  const nombres = (MAPAS['lengua-siona']?.resguardos ?? []).map((g) => g.name)
+describe('resguardos y cabildos: lista por municipio', () => {
+  // Nombres escritos aquí a propósito: fijan la grafía (ë y ’) y el orden aprobados.
+  const ESPERADO = [
+    ['Puerto Asís', ['Suiya', 'Gonzaya (Buenavista)', 'Yocorob\u00eb', 'Po Piyuya'], ['Sitara', 'Nuevo Amanecer']],
+    ['Puerto Leguízamo', ['To\u2019ntoya', 'Zu\u2019uña', 'Gonza Cunti'], ['Gaoya']],
+    ['Orito', [], ['T\u00ebnt\u00ebya']],
+    ['Mocoa', [], ['Jai Ziaya Bain']],
+  ] as const
+  const CONTEOS = ['4 resguardos · 2 cabildos', '3 resguardos · 1 cabildo', '1 cabildo', '1 cabildo']
+  const botones = () => ESPERADO.map(([m]) => screen.getByRole('button', { name: new RegExp(`^${m}`) }))
+
+  it.each(langs)('cuatro municipios en orden, con sus conteos y todos cerrados (%s)', (lang, path) => {
+    renderAt(<Pagina lang={lang} />, path)
+    const d = dict[lang].proyectos.items[0].resguardos
+    expect(screen.getByRole('heading', { level: 2, name: d.title })).toBeInTheDocument()
+    botones().forEach((b, i) => {
+      expect(b).toHaveAttribute('aria-expanded', 'false')
+      expect(b).toHaveTextContent(`${ESPERADO[i]![0]}${CONTEOS[i]}`)
+    })
+    expect(botones().map((b) => b.id)).toEqual(
+      [...document.querySelectorAll('button[id^="municipio-"]')].map((b) => b.id),
+    )
+  })
 
   it.each(langs)(
-    'el desplegable sale abierto con todos los resguardos y se opera con el teclado (%s)',
+    'al abrir salen sus grupos (solo los que existen) y solo queda uno abierto (%s)',
     async (lang, path) => {
-      renderAt(<Pagina lang={lang} />, path)
-      const d = dict[lang].proyectos.items[0].resguardos
-      const boton = screen.getByRole('button', { name: d.disclosure })
-      expect(boton).toHaveAttribute('aria-expanded', 'true')
-      expect(boton.closest('h3')).not.toBeNull()
-      const panel = document.getElementById(boton.getAttribute('aria-controls') ?? '')
-      expect(panel).not.toBeNull()
-      expect(panel).not.toHaveAttribute('hidden')
-      for (const n of nombres) expect(within(panel as HTMLElement).getByText(n)).toBeInTheDocument()
-      expect(within(panel as HTMLElement).getAllByRole('listitem')).toHaveLength(nombres.length)
-
       const user = userEvent.setup()
-      boton.focus()
-      await user.keyboard('{Enter}')
-      expect(boton).toHaveAttribute('aria-expanded', 'false')
-      expect(panel).toHaveAttribute('hidden')
+      renderAt(<Pagina lang={lang} />, path)
+      const { grupos } = dict[lang].proyectos.items[0].resguardos
+      for (const [i, [municipio, resguardos, cabildos]] of ESPERADO.entries()) {
+        const boton = botones()[i]!
+        boton.focus()
+        await user.keyboard('{Enter}')
+        expect(botones().map((b) => b.getAttribute('aria-expanded'))).toEqual(ESPERADO.map((_, j) => String(i === j)))
+        const panel = screen.getByRole('region', { name: new RegExp(`^${municipio}`) })
+        const titulos = within(panel).getAllByRole('heading', { level: 4 })
+        expect(titulos.map((h) => h.textContent)).toEqual(
+          resguardos.length ? [grupos.resguardos, grupos.cabildos] : [grupos.cabildos],
+        )
+        expect(
+          within(panel)
+            .getAllByRole('listitem')
+            .map((li) => li.textContent),
+        ).toEqual([...resguardos, ...cabildos])
+      }
       await user.keyboard(' ')
-      expect(boton).toHaveAttribute('aria-expanded', 'true')
-      expect(panel).not.toHaveAttribute('hidden')
+      expect(botones().map((b) => b.getAttribute('aria-expanded'))).toEqual(ESPERADO.map(() => 'false'))
     },
   )
 
-  it('sin JavaScript (HTML del servidor) el desplegable de resguardos sale abierto con su lista', () => {
+  it('sin JavaScript (HTML del servidor) todos los paneles salen abiertos', () => {
     const html = renderToString(
       <MemoryRouter initialEntries={['/proyectos/']}>
         <LangFromUrl>
@@ -139,31 +163,131 @@ describe('resguardos: desplegable y mapa', () => {
         </LangFromUrl>
       </MemoryRouter>,
     )
-    expect(html).toContain('id="resguardos-btn"')
-    expect(html).toMatch(/id="resguardos-btn"[^>]*aria-expanded="true"/)
-    expect(html).not.toMatch(/<div id="resguardos-panel"[^>]*hidden/)
-    for (const n of nombres) expect(html).toContain(n)
+    expect(html.match(/aria-controls="municipio-[a-z-]+-panel"/g)).toHaveLength(4)
+    expect(html).not.toMatch(/id="municipio-[a-z-]+-panel"[^>]*hidden/)
+    for (const [, resguardos, cabildos] of ESPERADO)
+      for (const n of [...resguardos, ...cabildos]) expect(html).toContain(n)
   })
 
-  it.each(langs)('el mapa es una imagen con descripción que nombra todos los resguardos y ríos (%s)', (lang, path) => {
+  it('la ficha de la lengua nombra los cuatro municipios y no quedan los resguardos anteriores', () => {
+    for (const lang of ['es', 'en'] as const) {
+      const p = dict[lang].proyectos.items[0]
+      const fila = p.porQue.ficha.rows.find((r) => r.value.startsWith('Puerto'))!
+      for (const [m] of ESPERADO) expect(fila.value).toContain(m)
+    }
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    for (const n of ['Santa Cruz de Piñuña Blanco', 'El Hacha']) expect(container.textContent).not.toContain(n)
+  })
+})
+
+describe('resguardos y cabildos: mapa del Putumayo', () => {
+  it.each(langs)('es una imagen con nombre y descripción, sin nada enfocable (%s)', (lang, path) => {
+    renderAt(<Pagina lang={lang} />, path)
+    const m = dict[lang].proyectos.items[0].resguardos.mapa
+    const svg = screen.getByRole('img', { name: m.titulo })
+    expect(svg).toHaveAccessibleDescription(m.desc)
+    for (const n of ['Puerto Asís', 'Puerto Leguízamo', 'Orito', 'Mocoa']) expect(m.desc).toContain(n)
+    expect(svg.querySelectorAll('a, button, [tabindex]')).toHaveLength(0)
+    expect(svg.textContent).toContain(m.rio)
+  })
+
+  it.each(langs)(
+    'los 13 municipios, con los 4 destacados en chagra; los 13 nombres y los 4 solos (%s)',
+    (lang, path) => {
+      const { container } = renderAt(<Pagina lang={lang} />, path)
+      const formas = [...container.querySelectorAll('[data-municipio]')]
+      expect(formas.map((f) => f.getAttribute('data-municipio')).sort()).toEqual(Object.keys(MUNICIPIOS).sort())
+      expect(
+        formas.filter((f) => f.classList.contains('fill-chagra')).map((f) => f.getAttribute('data-municipio')),
+      ).toEqual(['mocoa', 'orito', 'puerto-asis', 'puerto-leguizamo'])
+      const nombres = [...container.querySelectorAll('text[data-rotulo]')].map((t) => t.getAttribute('data-rotulo'))
+      expect(nombres).toHaveLength(4 + 13 + 1) // disposición estrecha + amplia + río (el CSS muestra una de las dos)
+    },
+  )
+
+  it.each(langs)('leyenda de dos colores y crédito con enlaces; sin «Mapa de referencia» (%s)', (lang, path) => {
     const { container } = renderAt(<Pagina lang={lang} />, path)
-    const d = dict[lang].proyectos.items[0].resguardos.mapa
-    const mapa = screen.getByRole('img', { name: d.desc })
-    expect(mapa.tagName.toLowerCase()).toBe('svg')
-    for (const n of nombres) expect(d.desc).toContain(n)
-    // Un rombo por resguardo (los de la lista del desplegable son <span>, no <path> del SVG).
-    expect(mapa.querySelectorAll('g.fill-ocre path')).toHaveLength(nombres.length)
-    for (const rio of Object.values(d.rios)) expect(mapa.textContent).toContain(rio)
-    expect(container.textContent).toContain(d.nota)
+    const m = dict[lang].proyectos.items[0].resguardos.mapa
+    for (const t of Object.values(m.leyenda)) expect(screen.getByText(t)).toBeInTheDocument()
+    const credito = container.querySelector('[data-credito]')!
+    expect(credito.textContent).toContain('Departamento Administrativo Nacional de Estadística - DANE: www.dane.gov.co')
+    expect(credito.textContent).toContain(m.credito.adaptacion)
+    expect([...credito.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      'https://www.dane.gov.co',
+      'https://creativecommons.org/licenses/by/4.0/',
+      'https://www.openstreetmap.org/copyright',
+    ])
+    expect(container.textContent).not.toMatch(/Mapa de referencia|Reference map/i)
   })
 
-  it('cada río del mapa tiene su nombre en los dos idiomas y cada proyecto tiene mapa', () => {
-    for (const lang of ['es', 'en'] as const)
-      for (const p of dict[lang].proyectos.items) {
-        const mapa = MAPAS[p.slug]
-        expect(mapa).toBeDefined()
-        for (const r of mapa?.rios ?? []) expect(p.resguardos.mapa.rios[r.id]).toBeTruthy()
-      }
+  it('el municipio del panel abierto se destaca; al cerrar, ninguno', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    const oscuros = () =>
+      [...container.querySelectorAll('[data-municipio].fill-chagra-oscura')].map((f) =>
+        f.getAttribute('data-municipio'),
+      )
+    expect(oscuros()).toEqual([])
+    const orito = screen.getByRole('button', { name: /^Orito/ })
+    await user.click(orito)
+    expect(oscuros()).toEqual(['orito'])
+    expect(container.querySelector('use.stroke-ocre')).toHaveAttribute('href', '#mun-orito')
+    await user.click(orito)
+    expect(oscuros()).toEqual([])
+    expect(container.querySelector('use.stroke-ocre')).toBeNull()
+  })
+})
+
+describe('resguardos y cabildos: vinculación del mapa con la lista', () => {
+  const montar = () => {
+    const user = userEvent.setup()
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    const forma = (id: string) => container.querySelector(`[data-municipio="${id}"]`)!
+    const abiertos = () =>
+      [...container.querySelectorAll('button[id^="municipio-"][aria-expanded="true"]')].map((b) =>
+        b.id.replace(/^municipio-|-btn$/g, ''),
+      )
+    return { user, container, forma, abiertos }
+  }
+  const pausa = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)))
+
+  it('pasar el ratón abre tras una breve espera; cruzar sin detenerse no abre; salir no cierra', async () => {
+    const { user, forma, abiertos } = montar()
+    await user.hover(forma('orito'))
+    await user.unhover(forma('orito'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual([])
+    await user.hover(forma('orito'))
+    expect(abiertos()).toEqual([])
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['orito'])
+    await user.unhover(forma('orito'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['orito'])
+  })
+
+  it('el clic en la forma o en el nombre abre uno solo, desplaza lo mínimo y no cierra al repetirlo', async () => {
+    const desplazar = vi.fn()
+    Element.prototype.scrollIntoView = desplazar
+    const { user, container, forma, abiertos } = montar()
+    await user.click(forma('mocoa'))
+    expect(abiertos()).toEqual(['mocoa'])
+    await user.click(forma('mocoa'))
+    expect(abiertos()).toEqual(['mocoa'])
+    await user.click(container.querySelector('text[data-rotulo="puerto-asis"] tspan')!)
+    expect(abiertos()).toEqual(['puerto-asis'])
+    expect(desplazar).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'nearest' }))
+    expect(desplazar.mock.contexts.at(-1)).toBe(container.querySelector('#municipio-puerto-asis-btn')!.closest('li'))
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('el toque abre sin esperar y los otros nueve municipios no hacen nada', async () => {
+    const { user, forma, abiertos } = montar()
+    await user.pointer({ keys: '[TouchA]', target: forma('puerto-leguizamo') })
+    expect(abiertos()).toEqual(['puerto-leguizamo'])
+    await user.click(forma('puerto-guzman'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['puerto-leguizamo'])
   })
 })
 
@@ -180,7 +304,7 @@ describe('compromiso y llamado a la acción', () => {
     expect(conRango.length).toBeGreaterThan(0) // la prueba no puede pasar en vacío
     expect(rangos).toHaveLength(conRango.length)
     for (const r of rangos) expect(r).toMatch(/^\d{4}–\d{4}$/)
-    const icons = container.querySelectorAll('ul svg')
+    const icons = container.querySelectorAll('ul svg:not(button svg)')
     expect(icons).toHaveLength(4)
     for (const svg of icons) expect(svg).toHaveAttribute('aria-hidden', 'true')
   })
