@@ -935,6 +935,65 @@ describe('accesibilidad (axe, WCAG A/AA)', () => {
   )
 })
 
+// Retratos de la junta. CI no descarga Git LFS: las fotos se responden con una imagen generada (o se cortan, para ver
+// el respaldo), así que nada depende de los archivos.
+describe('Nosotros · retratos de la junta', () => {
+  const foto =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600"><rect width="100%" height="100%" fill="#4e6b3a"/></svg>'
+
+  const medir = (page: Page) =>
+    page.locator('#equipo ul > li > [aria-hidden]').evaluateAll((cajas) =>
+      cajas.map((caja) => {
+        const r = caja.getBoundingClientRect()
+        const img = caja.querySelector('img')!
+        const i = img.getBoundingClientRect()
+        return {
+          ancho: Math.round(r.width),
+          proporcion: r.width / r.height,
+          cubre: Math.abs(i.width - r.width) < 1 && Math.abs(i.height - r.height) < 1,
+          cargada: img.naturalWidth > 0,
+          iniciales: (caja.querySelector('span') as HTMLElement).getBoundingClientRect().width > 0,
+        }
+      }),
+    )
+
+  it.each([
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ])('tres cajas 4:5 iguales, cubiertas por su foto, a $width px', async (viewport) => {
+    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' })
+    await ctx.route('**/nosotros/junta/*.webp', (route) => route.fulfill({ contentType: 'image/svg+xml', body: foto }))
+    const page = await ctx.newPage()
+    await page.goto(BASE + pathFor('nosotros', 'es'), { waitUntil: 'networkidle' })
+    await page.locator('#equipo ul').scrollIntoViewIfNeeded()
+    await expect.poll(async () => (await medir(page)).every((c) => c.cargada)).toBe(true)
+    const cajas = await medir(page)
+    expect(cajas).toHaveLength(3)
+    expect(new Set(cajas.map((c) => c.ancho)).size).toBe(1)
+    if (viewport.width < 768) expect(cajas[0]!.ancho).toBe(72)
+    for (const c of cajas) {
+      expect(c.proporcion).toBeCloseTo(0.8, 2)
+      expect(c.cubre).toBe(true)
+    }
+    await ctx.close()
+  })
+
+  it('si una foto no llega, la caja conserva su tamaño y muestra las iniciales', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    await ctx.route('**/nosotros/junta/*.webp', (route) => route.abort())
+    const page = await ctx.newPage()
+    await page.goto(BASE + pathFor('nosotros', 'es'), { waitUntil: 'networkidle' })
+    await page.locator('#equipo ul').scrollIntoViewIfNeeded()
+    await page.waitForTimeout(500)
+    for (const c of await medir(page)) {
+      expect(c.cargada).toBe(false)
+      expect(c.iniciales).toBe(true)
+      expect(c.proporcion).toBeCloseTo(0.8, 2)
+    }
+    await ctx.close()
+  })
+})
+
 // Salud y medicina tradicional: acordeón en el navegador, sin JavaScript y formulario (si el build lo trae encendido).
 describe.each([
   ['es', pathFor('salud', 'es')],
