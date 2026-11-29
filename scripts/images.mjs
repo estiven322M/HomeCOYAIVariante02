@@ -127,14 +127,15 @@ const JOBS = [
     crop: { left: 18, top: 23, width: 1260, height: 936 }, // lo justo para quitar los bordes del giro (lienzo 1297×982)
   },
   {
+    // El original ya es el recorte 4:5 (893×1116) sin los logos incrustados de la imagen entregada; el logo oficial va
+    // por código encima (shared/ui/MarcaSobreFoto). No se amplía.
     name: 'salud-llamado',
     src: 'assets-src/salud/llamado',
     out: 'public/salud/llamado',
-    widths: [480, 900],
+    widths: [480, 893],
     quality: 66,
     optional: true,
     grade: 'serie',
-    crop: { left: 140, top: 0, width: 970, height: 1212 }, // 4:5, desplazado a la derecha: deja fuera el hombro de otra persona del borde izquierdo
   },
   {
     name: 'salud-practica-1',
@@ -185,10 +186,11 @@ const JOBS = [
     grade: 'selva',
   },
   {
+    // Como salud-llamado: recorte 4:5 sin los logos incrustados; no se amplía.
     name: 'proyectos-retrato',
     src: 'assets-src/proyectos/retrato',
     out: 'public/proyectos/retrato',
-    widths: [480, 900],
+    widths: [480, 893],
     quality: 66,
     optional: true,
     grade: 'serie',
