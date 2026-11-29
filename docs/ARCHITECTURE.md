@@ -24,7 +24,7 @@ src/
     layout/           RootLayout (<main id="contenido">), Intro (overlay), SideNav, Footer + FooterPaisaje (pie global),
                       FocusOnNavigate
   pages/            un componente por página; solo ensambla secciones
-  features/         un dominio por carpeta (hoy: home, nosotros, proyectos, salud, eventos)
+  features/         un dominio por carpeta (hoy: home, nosotros, proyectos, salud, eventos, galeria)
     <dominio>/components/  componentes propios del dominio
   shared/
     ui/             componentes genéricos sin lógica de negocio (Button, Eyebrow, Reveal…)
@@ -45,7 +45,7 @@ test/               render con router, preparación común y verificación poste
 e2e/                pruebas de extremo a extremo con Playwright (menú, idioma, 404, intro; el pie en footer.e2e.test.ts)
 ```
 
-Solo existen las features que tienen contenido propio. `galeria`, `colaborar` y `contacto` no tienen feature:
+Solo existen las features que tienen contenido propio. `colaborar` y `contacto` no tienen feature:
 sus páginas reutilizan secciones existentes (`Colaborar` de `home`, con `asPage`) o componentes de `shared/ui`.
 No se crean carpetas vacías.
 
@@ -114,8 +114,8 @@ cubre «Donaciones / Alianzas». Ningún enlace interno es un `<a href="#ancla">
   que aparece al hacer scroll.
 - **Pie global** (`app/layout/Footer.tsx`): enlaces reales a todas las páginas, así que sin JavaScript basta para
   recorrer el sitio. Ver «Pie global».
-- **Páginas con contenido por llegar** (`colaborar`; y `galeria` y `contacto`, que solo
-  tienen `ProvisionalPage`: su nombre y descripción de `common.nav` como título y entradilla): título, el texto que ya
+- **Páginas con contenido por llegar** (`colaborar`; y `contacto`, que solo
+  tiene `ProvisionalPage`: su nombre y descripción de `common.nav` como título y entradilla): título, el texto que ya
   existe y `SoonNotice` («Esta sección estará disponible pronto» + enlace a la portada). Ningún botón apunta a la página en la
   que está (un test lo comprueba).
 
@@ -185,7 +185,7 @@ unos 6 KB y las pruebas lo limitan a 15 (va en cada HTML prerenderizado).
 Ejemplo real: la página **Contacto** (`/contacto/` · `/en/contact/`).
 
 1. Si tiene contenido propio, crea la feature (ver abajo); `contacto` no la tiene todavía.
-2. `src/pages/ContactoPage.tsx`: ensambla secciones de `features/*` y `shared/*` (aquí `ProvisionalPage`, que es `PageIntro` + `SoonNotice`; Galería es igual).
+2. `src/pages/ContactoPage.tsx`: ensambla secciones de `features/*` y `shared/*` (aquí `ProvisionalPage`, que es `PageIntro` + `SoonNotice`).
    La página no pone `<main>` (lo pone `RootLayout`) y su único `<h1>` es el título.
 3. `src/app/routes/contacto.tsx`: el módulo de ruta, que renderiza la página.
 4. Fila en `ROUTES` (`src/shared/i18n/routes.ts`) con el slug en español y en inglés (con barra final), la clave en
@@ -258,7 +258,7 @@ puntero y oculto al imprimir. Queda por debajo de la barra interna fija (`z-20`)
 Una e2e («patrón lateral») lo comprueba en todas las páginas a 1280, 1440 y 1920 px.
 
 Dónde está hoy: Nosotros (Historia–Misión–Valores), Inicio («¿Qué es ÉCOYAI?» y «Explora»),
-la introducción y la memoria de Eventos, y el aviso `SoonNotice` de Proyectos, Galería, Colaborar y Contacto. La 404
+la introducción y la memoria de Eventos, y el aviso `SoonNotice` de Proyectos, Colaborar y Contacto, y la cabecera y las fotos de la Galería. La 404
 es toda oscura y no lleva patrón; Eventos tampoco mientras no tenga introducción ni fotos.
 
 ## Texto justificado (`justificado`)
@@ -407,6 +407,104 @@ del video, hay que volver a medir esa franja** y ajustar `.eventos-encuadre` y l
   achiote u ocre no llegan a AA sobre chagra. La frase se oculta mientras no esté aprobada.
 - **Sin introducción**, una fila de rombos (`.eventos-separador`) separa el hero de la agenda, ambos huito.
 
+## Página Galería
+
+Maqueta: «A · Mosaico editorial». `features/galeria/` y textos en `content/{es,en}/galeria.ts`; `GaleriaPage` ensambla
+cabecera (`GaleriaHero`), fotos (`Fotos`) y llamado (`Llamado`). La bajada de la cabecera y la frase del llamado dependen
+de la organización y, vacías, no se muestran. El pie es el global.
+
+### Datos
+
+- `content/galeria.ts`: lo que no depende del idioma (`id`, `archivo`, `tema`, `anio?`, `evento?`, `ancho`, `alto`), en el
+  orden de publicación, y las cinco fotos del collage (`COLLAGE`; con menos de cinco no hay collage). No importa nada: lo
+  carga también Node (`pnpm images galeria`).
+- Por idioma: `fotos[id]` (`alt` obligatorio; `pie` y `lugar` solo si la organización los entrega) y `eventos[id]`. El
+  typecheck exige las entradas en los dos. Lo que falta se omite: no se inventan pies, lugares ni años.
+- Sin ninguna foto, la cabecera va sin collage y un aviso lleva a Eventos.
+- `features/galeria/fuente.ts` es la única entrada de datos. `GALERIA_DEMO=1 pnpm build` la cambia por
+  `fuente.demo.ts` (19 ejemplos marcados `[EJEMPLO]`, con imágenes ya publicadas; sirve para ver años, evento y
+  «Cargar más»). Solo local: `verify:build` falla si un ejemplo llega al build.
+
+#### Añadir una foto
+
+1. Copia el original a la carpeta de originales y añade su nombre en `GALERIA_ORIGINALES` (`scripts/images.mjs`).
+2. Añade la fila en `content/galeria.ts` y los textos en los dos idiomas (el inglés, con ortografía estadounidense).
+   `ancho` y `alto` son los de la versión grande: el script falla si no coinciden y los muestra.
+3. `pnpm images galeria "<carpeta de originales>"` y versiona los derivados de `public/galeria/` (Git LFS).
+
+#### Originales y derivados
+
+Los originales **no se versionan** (ni en LFS). Hoy están en el equipo de desarrollo:
+
+```
+C:\Users\jhons\OneDrive\Documents\Freelance\Seguimiento\Imágenes\galeria-originales\
+```
+
+```
+pnpm images galeria "C:\Users\jhons\OneDrive\Documents\Freelance\Seguimiento\Imágenes\galeria-originales"
+# o con la variable de entorno GALERIA_ORIGINALES y `pnpm images galeria`
+```
+
+Se nombran con extensión: de `29a`, `30a`, `33a` y `34a` hay además un `.webp` retocado que no se usa, y la subcarpeta
+`optimizadas_webp` tampoco (se comprimiría dos veces). Grado `serie`, sin ampliar. De cada foto salen
+`-400.webp` y `-800.webp` (la de 800 no pasa de 150 KB) para la cuadrícula y `-grande.webp` (lado mayor de 1600 px como
+máximo) para el visor. Con los originales de hoy, de 1280 px como mucho, en pantallas de alta densidad el visor se ve
+algo suave. Solo `pnpm images galeria` los genera: `pnpm images` sin argumento no los toca.
+
+### Mosaico
+
+Dos columnas, tres desde `lg`, con la proporción real de cada foto. Cada una va a la columna más corta
+(`mosaico.ts`, función pura; si dos columnas difieren 24 px o menos, gana la izquierda), con posición absoluta calculada
+a partir de las alturas medidas (`useMosaico`). El DOM conserva el orden de publicación, así que lectura y Tab van de
+arriba abajo; no son filas estrictas. Las fotos que añade «Cargar más fotos» (tandas de 12) no mueven las anteriores.
+No usa columnas CSS (su orden es por columnas) ni filas diminutas de CSS Grid. Sin JavaScript es una rejilla normal.
+
+### Filtros y URL
+
+- `?tema=<tema>&anio=<año>` o `?evento=<id>`, iguales en es y en. Con evento conocido el año se ignora; un tema o un
+  evento desconocidos se ignoran; un año sin fotos muestra el estado vacío y aparece en el selector. Sin fotos con año o
+  evento no hay selector.
+- `shared/lib/galeria-url.ts` lee y escribe la URL. Para enlazar desde otra página: `enlaceGaleria(lang, filtro)`
+  (con filtro añade `#fotos`). Ninguna página lo usa todavía.
+- Filtrar **reemplaza** la entrada del historial, sin mover la página ni el foco, y anuncia el contador (nunca al
+  cargar). Quita el `#ancla`: React Router desplaza hasta ella **aun con `preventScrollReset`**.
+- Toda navegación que sea solo de la interfaz lleva el estado de `shared/lib/navegacion.ts` (`enSitio`) para que
+  `FocusOnNavigate` no mueva el foco. El selector de idioma conserva los parámetros (los añade tras hidratar).
+- Sin JavaScript los filtros se ocultan (`<noscript>`) y se ven todas las fotos.
+
+#### Sin salto al entrar con un filtro
+
+El HTML prerenderizado trae todas las fotos y el filtro solo puede aplicarse tras hidratar. Un script mínimo en
+`<head>` (`shared/lib/galeria-boot.ts`), **solo en la Galería y solo si la URL trae `tema`, `anio` o `evento`**, marca
+`<html data-filtro-pendiente>`: quedan con `visibility: hidden` el contador, la cuadrícula **y lo que va debajo (llamado
+y pie)**. `Fotos` quita la marca en un efecto de maquetación, con el filtro ya pintado; a los 1,5 s se quita en
+cualquier caso. Ocultar solo contador y cuadrícula no bastaba: al acortarse la lista, el llamado subía a la pantalla y
+el CLS seguía en 0,61. Hoy es menor de 0,01 y una e2e exige menos de 0,1 (a 1440 y 390 px, con y sin `#fotos` y con y
+sin movimiento reducido: sin desplazamiento suave el salto era mayor). `galeria-boot.test.ts` comprueba que el script
+y `leerFiltro` entienden lo mismo.
+
+### Visor
+
+`<dialog>` modal (`components/Visor.tsx`): foco atrapado, Esc, ← →, botones y deslizar; «Foto X de Y», pie (si lo hay) y
+«tema · lugar · año o evento». Recorre en círculo **todas las fotos del filtro**, también las de tandas sin cargar.
+
+- **Historial** (`useVisor`, sin URL por foto): abrir añade una entrada, cambiar de foto la reemplaza y cerrar retrocede,
+  así que «Atrás» cierra el visor sin salir de la página. Se atienden `cancel` y `close` porque Android puede cerrar un
+  diálogo modal sin tocar el historial.
+- Al cerrar, el foco vuelve a la miniatura **que lo abrió**.
+- **Deslizar** (`useDeslizar`) se ignora con dos dedos o con la página ampliada.
+- Precarga la anterior y la siguiente, salvo con `saveData` o `slow-2g`/`2g`/`3g` (`shared/lib/network.ts`).
+- Sin animaciones. No amplía las fotos. `short:` (variante de Tailwind, altura ≤ 500 px) compacta las barras en un
+  teléfono en horizontal.
+- Sin JavaScript, y con Ctrl o clic central, la miniatura es un enlace a la versión grande.
+
+### Pruebas
+
+Unitarias en `features/galeria/` y `shared/lib/`; `e2e/galeria.e2e.test.ts` (orden, filtros, URL, CLS, visor, sin
+JavaScript y axe) y `verify:build`. CI no descarga LFS: las e2e responden a `/galeria/*.webp` con una imagen generada del
+tamaño declarado en `content`. «Cargar más» y el selector con opciones se prueban en las unitarias: las fotos publicadas
+no llenan dos tandas ni tienen año o evento.
+
 ## Estado y datos
 
 No hace falta librería de estado global.
@@ -417,6 +515,8 @@ No hace falta librería de estado global.
 | Intro (fase, saltar)     | `IntroProvider` en `shared/intro`, montado en `app/root.tsx` |
 | Menú abierto             | Estado local de `SideNav` (la página activa sale de la URL)  |
 | Carrusel (índice, pausa) | Estado local del carrusel                                    |
+| Filtros de la Galería    | La URL (`?tema`, `?anio`, `?evento`)                         |
+| Visor de la Galería      | El estado de la entrada del historial (`useVisor`)           |
 
 ## Estilos
 

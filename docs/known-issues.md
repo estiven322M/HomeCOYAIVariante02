@@ -26,12 +26,12 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
 - **Descripciones muy cortas.** Las de Nosotros y Contacto (`common.nav[*].desc`, ~40 caracteres) son honestas pero
   débiles para buscadores. Mejorarlas con el contenido definitivo.
 - **Páginas con contenido por llegar.** `/colaborar/` reutiliza el texto de «Colaborar» más el aviso «Esta sección estará disponible
-  pronto» (`/proyectos/`, `/salud-y-medicina-tradicional/` y `/eventos/` ya tienen su diseño); `/galeria/` y `/contacto/` solo
-  tienen título, descripción y el aviso (`ProvisionalPage`).
+  pronto» (`/proyectos/`, `/salud-y-medicina-tradicional/`, `/eventos/` y `/galeria/` ya tienen su diseño); `/contacto/` solo
+  tiene título, descripción y el aviso (`ProvisionalPage`).
 - **Pie sin contacto, redes ni enlaces legales, a propósito.** Faltan el correo, el WhatsApp y las URL de las redes: al
   completar `content/contacto.ts` aparecen sus bloques. «Política de privacidad» está oculta (`PRIVACIDAD_EN_PIE`, ver el
   bloqueante de arriba); «Aviso legal» no existe todavía.
-- **Uniones del pie.** Sobre las secciones claras (Galería, Colaborar, Contacto, Privacidad y Gracias) el paso al cielo
+- **Uniones del pie.** Sobre las secciones claras (Colaborar, Contacto, Privacidad y Gracias) el paso al cielo
   del paisaje es suave (1,3–1,4:1) y el patrón lateral se corta en el borde; se aprobó sin excepciones por página. La de
   Inicio hay que volver a mirarla cuando «Colaborar» tenga su fotografía.
 - **Salud a 320 px desborda 12 px (en español).** En el título «Seguridad, ética y acompañamiento», la palabra
@@ -105,6 +105,25 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
   recorte de una imagen que lleva el logo de un tercero, «El mundo mágico», que el recorte deja fuera. No se publica
   material de terceros sin crédito ni confirmación. Para publicarla: confirmar la autoría y el permiso (y el crédito, si
   lo hay), y añadirla en `content/galeria.ts`, sus textos y `GALERIA_ORIGINALES` (`scripts/images.mjs`).
+- **Textos pendientes de la organización:** la bajada de la cabecera y la frase del llamado (ocultas mientras estén
+  vacías). De las fotos, solo dos tienen pie y ninguna lugar, año ni evento: por eso no se ve el selector «Año o evento»
+  y en móvil casi ninguna lleva texto bajo la miniatura.
+- **Originales sin copia en el repositorio.** Los de la Galería solo están en el equipo de desarrollo
+  (`Imágenes\galeria-originales\`): sin esa carpeta no se pueden regenerar los derivados. La organización debe guardar
+  una copia.
+- **Visor y «Atrás» en un teléfono real.** Las e2e prueban el historial, pero Playwright no simula el gesto del sistema
+  de Android (que puede cerrar el diálogo sin navegar) ni el deslizamiento desde el borde de iOS. Probar en ambos.
+- **Cambios de foto muy seguidos.** El visor calcula la foto siguiente con la que está pintada: dos pulsaciones antes de
+  que React repinte avanzan una sola.
+- **Eventos todavía no enlaza a la Galería filtrada** (`enlaceGaleria` está lista).
+- **Git LFS: `GIT_LFS_FETCH_INCLUDE` en `netlify.toml` no limita la descarga** (probado y revertido en el PR #16). En la
+  previsualización el build recibió `GIT_LFS_FETCH_INCLUDE="public/**"`, los 75 archivos de `public/` llegaron idénticos,
+  pero los 8 de `assets-src/` **también llegaron reales**. Lo coherente es que Netlify necesite la variable antes de
+  clonar, cuando aún no ha leído `netlify.toml` (así lo dice un
+  [hilo de su foro](https://answers.netlify.com/t/defining-environment-variables-for-git-lfs-in-netlify-toml/34772), de
+  2021); no se descartó que influya su caché. Para reintentarlo: definirla en el panel de Netlify, desplegar sin caché y
+  comprobar que `assets-src/` queda como punteros (el diagnóstico está en el commit revertido,
+  `scripts/lfs-diagnostico.mjs`). Que las imágenes lleguen bien no prueba que el filtro se aplicara.
 
 ## Eventos: pendientes
 
