@@ -15,7 +15,8 @@ const tall = (base: string): ImageSpec => ({ available: true, base, widths: [480
 export const IMAGES: Record<SaludImageId, ImageSpec> = {
   // El original mide 1280×960 y, enderezado, quedan 1260×936: no se amplía.
   hero: { available: true, base: '/salud/hero', widths: [960, 1260], width: 1260, height: 936 },
-  llamado: tall('/salud/llamado'),
+  // 4:5 sin ampliar (el original mide 893×1116). El logo va encima, por código (MarcaSobreFoto).
+  llamado: { available: true, base: '/salud/llamado', widths: [480, 893], width: 893, height: 1116 },
   practica1: tall('/salud/practica-1-yage'),
   practica2: tall('/salud/practica-2-purgas-banos'),
   practica3: tall('/salud/practica-3-botanica'),

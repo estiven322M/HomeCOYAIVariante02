@@ -170,6 +170,35 @@ describe.skipIf(PUBLICADAS === 0)('Galería: con fotos', () => {
   })
 })
 
+describe('Salud y Proyectos: foto con el logo oficial', () => {
+  const CASOS = [
+    { pagina: 'salud', base: 'salud/llamado', alt: (l: 'es' | 'en') => dict[l].salud.llamado.imageAlt },
+    {
+      pagina: 'proyectos',
+      base: 'proyectos/retrato',
+      alt: (l: 'es' | 'en') => dict[l].proyectos.items[0].porQue.retratoAlt,
+    },
+  ] as const
+
+  it.each(CASOS)('$base: se publican sus derivados y los SVG de la marca', ({ base }) => {
+    for (const ancho of [480, 893]) expect(mediaSize(join(BUILD, `${base}-${ancho}.webp`))).toBeGreaterThan(10_000)
+    for (const svg of ['favicon.svg', 'branding/ecoyai_titulo_claro.svg'])
+      expect(existsSync(join(BUILD, svg))).toBe(true)
+  })
+
+  it.each(CASOS.flatMap((c) => LANGS.map((lang) => ({ ...c, lang }))))(
+    '$pagina · $lang: la foto con su texto y el logo decorativo van en el HTML',
+    ({ pagina, base, alt, lang }) => {
+      const doc = read(pathFor(pagina, lang))
+      const foto = doc.querySelector(`main img[src="/${base}-893.webp"]`)
+      expect(foto?.getAttribute('alt')).toBe(alt(lang))
+      const marca = foto?.parentElement?.querySelector('[data-marca]')
+      expect(marca?.getAttribute('aria-hidden')).toBe('true')
+      expect([...(marca?.querySelectorAll('img') ?? [])].map((i) => i.getAttribute('alt'))).toEqual(['', ''])
+    },
+  )
+})
+
 describe('build/client', () => {
   it('existe el build (ejecuta pnpm run build antes)', () => {
     expect(existsSync(BUILD)).toBe(true)

@@ -33,11 +33,17 @@ const DEMO: [string, Imagen, Tema, number | 'evento' | undefined, string, string
   ],
   [
     'retrato',
-    salud('llamado'),
+    {
+      archivos: [
+        ['/nosotros/junta/franco-480.webp', 480],
+        ['/nosotros/junta/franco-720.webp', 720],
+      ],
+      alto: 789,
+    },
     'medicina',
     2025,
-    'Retrato de un hombre con corona de plumas',
-    'Portrait of a man wearing a feather crown',
+    'Retrato de un hombre con collares',
+    'Portrait of a man wearing necklaces',
   ],
   [
     'canoa',

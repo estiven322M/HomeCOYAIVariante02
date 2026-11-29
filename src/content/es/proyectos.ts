@@ -91,7 +91,8 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
           'Hoy, esta lengua enfrenta un riesgo crítico de desaparición. La disminución de hablantes activos —concentrados en su mayoría en los adultos mayores— y las limitaciones en los procesos de enseñanza formal han debilitado su transmisión hacia niños y jóvenes en los diferentes resguardos. Proteger la lengua Siona es salvaguardar todo un sistema de pensamiento y el patrimonio cultural inmaterial de la humanidad.',
         ],
         quote: '«Proteger la lengua Siona es salvaguardar todo un sistema de pensamiento.»',
-        retratoAlt: '',
+        retratoAlt:
+          'Un hombre mayor y una niña conversan sentados en una estera dentro de una maloca; junto a ellos hay un cuaderno y una tableta.',
         ficha: {
           title: 'Ficha de la lengua',
           rows: [
