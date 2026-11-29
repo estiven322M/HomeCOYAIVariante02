@@ -1,19 +1,36 @@
 import { useLang } from '@/shared/i18n'
+import { srcSetOf } from '@/shared/ui/FillImage'
 import { SubTitle } from '@/shared/ui/SubTitle'
+import { RETRATOS, type Retrato } from '@/features/nosotros/retratos'
 
 /**
- * Marcador del retrato: las iniciales en un tono neutro y suave (decorativas: el nombre va justo al lado). En móvil es
- * un avatar pequeño a la izquierda; desde `md`, un bloque 3:2 sobre el nombre.
+ * Retrato en 4:5, decorativo (el nombre va justo al lado). En móvil es pequeño, a la izquierda; desde `md`, a todo el
+ * ancho sobre el nombre. Las iniciales quedan debajo de la foto: se ven si no la hay o si no llega a cargar (con
+ * `alt=""` una imagen rota no pinta nada). Sin JavaScript funciona igual.
  */
-function Portrait({ initials }: { initials: string }) {
+export function Portrait({ initials, retrato }: { initials: string; retrato?: Retrato }) {
   return (
     <div
       aria-hidden
-      className="flex size-[4.5rem] flex-none items-center justify-center overflow-hidden bg-tierra-suave/15 md:aspect-[3/2] md:size-auto md:w-full"
+      className="relative flex aspect-4/5 w-[4.5rem] flex-none items-center justify-center self-start overflow-hidden bg-tierra-suave/15 md:w-full"
     >
       <span className="font-serif text-lead font-light tracking-wide text-tierra-suave md:text-subtitle">
         {initials}
       </span>
+      {retrato?.available && (
+        <img
+          src={`${retrato.base}-${retrato.widths.at(-1)}.webp`}
+          srcSet={srcSetOf(retrato)}
+          sizes="(min-width: 1152px) 341px, (min-width: 768px) 30vw, 72px"
+          width={retrato.width}
+          height={retrato.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={{ objectPosition: retrato.posicion }}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
     </div>
   )
 }
@@ -59,7 +76,7 @@ export function Equipo() {
         <ul className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-3 md:gap-x-10">
           {e.junta.members.map((m) => (
             <li key={m.name} className="flex gap-4 md:block">
-              <Portrait initials={m.initials} />
+              <Portrait initials={m.initials} retrato={RETRATOS[m.id]} />
               <div className="min-w-0 md:mt-6">
                 <h4 className="font-serif text-lead leading-tight">{m.name}</h4>
                 <p className="mt-2 text-ui leading-snug text-ocre">{m.role}</p>

@@ -14,6 +14,7 @@ import {
   pathFor,
   type RouteKey,
 } from '@/shared/i18n/routes'
+import { RETRATOS } from '@/features/nosotros/retratos'
 
 const BUILD = join(import.meta.dirname, '..', '..', 'build', 'client')
 
@@ -269,12 +270,14 @@ describe('build/client', () => {
       expect(img?.getAttribute('alt')).toBe('')
     })
 
-    it('las demás imágenes son diferidas y llevan alt; sin textos entre corchetes ni botones de descarga falsos', () => {
+    it('las demás imágenes son diferidas y llevan alt (vacío solo las decorativas); sin corchetes ni PDF falsos', () => {
       const rest = [...doc.querySelectorAll('main img')].slice(1)
       expect(rest.length).toBeGreaterThan(0)
       for (const img of rest) {
         expect(img.getAttribute('loading')).toBe('lazy')
-        expect(img.getAttribute('alt')?.length).toBeGreaterThan(0)
+        // Los retratos de la junta son decorativos: el nombre va justo al lado.
+        if (img.closest('[aria-hidden]')) expect(img.getAttribute('alt')).toBe('')
+        else expect(img.getAttribute('alt')?.length).toBeGreaterThan(0)
       }
       const text = doc.querySelector('main')?.textContent ?? ''
       expect(text).not.toMatch(/\[[^\]]+\]/)
@@ -386,4 +389,23 @@ describe.each(LANGS)('Salud · %s', (lang) => {
       expect(hrefs).toContain(pathFor('contacto', lang))
     })
   }
+})
+
+describe('Nosotros: retratos de la junta', () => {
+  it('los derivados que pide cada retrato se publican', () => {
+    for (const retrato of Object.values(RETRATOS)) {
+      if (!retrato?.available) continue
+      for (const ancho of retrato.widths) {
+        expect(mediaSize(join(BUILD, `${retrato.base}-${ancho}.webp`)), `${retrato.base}-${ancho}`).toBeGreaterThan(
+          1_000,
+        )
+      }
+    }
+  })
+
+  it.each(LANGS)('el HTML trae las tres fotos, decorativas, sobre sus iniciales (%s)', (lang) => {
+    const cajas = [...read(pathFor('nosotros', lang)).querySelectorAll('#equipo ul > li > [aria-hidden]')]
+    expect(cajas.map((c) => c.textContent)).toEqual(dict[lang].nosotros.equipo.junta.members.map((m) => m.initials))
+    for (const caja of cajas) expect(caja.querySelector('img')?.getAttribute('alt')).toBe('')
+  })
 })

@@ -5,7 +5,9 @@ import { renderAt } from '@test/render'
 import { dict } from '@/content'
 import { LangSwitch } from '@/shared/i18n'
 import { NOMBRES_PROPIOS, TextoCorrido } from '@/shared/ui/TextoCorrido'
+import { Portrait } from './components/Equipo'
 import { Nosotros } from './components/Nosotros'
+import { RETRATOS } from './retratos'
 
 const esTitle = dict.es.common.nav[0]?.label ?? ''
 const enTitle = dict.en.common.nav[0]?.label ?? ''
@@ -74,6 +76,40 @@ describe('feature nosotros', () => {
     expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(3)
     expect(container.querySelectorAll('section#mision figure blockquote')).toHaveLength(1)
   })
+
+  it.each(['es', 'en'] as const)(
+    'cada integrante tiene su retrato decorativo, con las iniciales de respaldo (%s)',
+    (lang) => {
+      const { container } = renderNosotros(lang === 'es' ? '/' : '/en/')
+      const members = dict[lang].nosotros.equipo.junta.members
+      const tarjetas = [...container.querySelectorAll('#equipo ul > li')]
+      expect(tarjetas).toHaveLength(members.length)
+      members.forEach((m, i) => {
+        const retrato = RETRATOS[m.id]
+        expect(retrato?.available, m.name).toBe(true)
+        const caja = tarjetas[i]!.firstElementChild!
+        expect(caja).toHaveClass('aspect-4/5')
+        expect(caja).toHaveAttribute('aria-hidden', 'true')
+        expect(caja).toHaveTextContent(m.initials)
+        const img = caja.querySelector('img')!
+        expect(img).toHaveAttribute('alt', '')
+        expect(img).toHaveAttribute('loading', 'lazy')
+        expect(img.getAttribute('src')).toBe(`${retrato!.base}-${retrato!.widths.at(-1)}.webp`)
+        expect(img.style.objectPosition).toBe(retrato!.posicion)
+      })
+      // Una foto distinta por persona.
+      expect(new Set(tarjetas.map((t) => t.querySelector('img')!.getAttribute('src'))).size).toBe(members.length)
+    },
+  )
+
+  it.each([undefined, { ...RETRATOS.maria!, available: false }])(
+    'sin foto disponible quedan solo las iniciales (%#)',
+    (retrato) => {
+      const { container } = renderAt(<Portrait initials="MR" retrato={retrato} />)
+      expect(container.querySelector('img')).toBeNull()
+      expect(container).toHaveTextContent('MR')
+    },
+  )
 
   it.each(['es', 'en'] as const)(
     'valores: siete tarjetas, sin numeración ni imagen, la última ocupa dos columnas (%s)',

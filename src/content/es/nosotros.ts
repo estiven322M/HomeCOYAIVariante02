@@ -88,15 +88,17 @@ export const nosotros = {
     },
     junta: {
       title: 'Junta directiva',
-      /** `initials` es el marcador del retrato mientras no haya foto. */
+      /** `id` identifica el retrato (features/nosotros/retratos.ts); `initials` es su respaldo si no hay foto. */
       members: [
         {
+          id: 'franco',
           name: 'Franco Ever Yaiguaje Payoguaje',
           initials: 'FY',
           role: 'Miembro de la Junta Directiva · Dirección política',
           profile: 'Liderazgo y dirección política, social y territorial de ÉCOYAI.',
         },
         {
+          id: 'maria',
           name: 'María Lidia Ron Papa',
           initials: 'MR',
           role: 'Miembro de junta directiva',
@@ -104,6 +106,7 @@ export const nosotros = {
             'Coordinación de proyectos comunitarios, salvaguarda de los saberes de las abuelas y de la chagra, y fortalecimiento de la autonomía cultural y social.',
         },
         {
+          id: 'juanita',
           name: 'Juanita Mercedes Payoguaje Maniguaje',
           initials: 'JP',
           role: 'Miembro de junta directiva',

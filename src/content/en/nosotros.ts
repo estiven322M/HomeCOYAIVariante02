@@ -89,12 +89,14 @@ export const nosotros = {
       title: 'Board of Directors',
       members: [
         {
+          id: 'franco',
           name: 'Franco Ever Yaiguaje Payoguaje',
           initials: 'FY',
           role: 'Board member · Political leadership',
           profile: 'Political, social and territorial leadership and direction of ÉCOYAI.',
         },
         {
+          id: 'maria',
           name: 'María Lidia Ron Papa',
           initials: 'MR',
           role: 'Board member',
@@ -102,6 +104,7 @@ export const nosotros = {
             'Coordination of community projects, safeguarding of the grandmothers’ and the chagra’s knowledge, and strengthening of cultural and social autonomy.',
         },
         {
+          id: 'juanita',
           name: 'Juanita Mercedes Payoguaje Maniguaje',
           initials: 'JP',
           role: 'Board member',
