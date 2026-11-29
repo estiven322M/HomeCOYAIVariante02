@@ -8,6 +8,7 @@ import {
   type Destacado,
   type Rotulo,
 } from '@/features/proyectos/mapa-rotulos'
+import { usePunteroMapa } from '@/features/proyectos/usePunteroMapa'
 
 const esDestacado = (id: MunicipioId): id is Destacado => (DESTACADOS as readonly string[]).includes(id)
 
@@ -22,7 +23,7 @@ function Nombre({ id, rotulo, tamano }: { id: MunicipioId; rotulo: Rotulo; taman
       <text
         data-rotulo={id}
         textAnchor={rotulo.ancla ?? 'middle'}
-        className={`${destacado ? 'font-serif' : 'font-sans'} ${tamano} ${color}`}
+        className={`${destacado ? 'cursor-pointer font-serif' : 'font-sans'} ${tamano} ${color}`}
       >
         {lineas.map((linea, i) => (
           <tspan key={linea} x={rotulo.x} y={rotulo.y} dy={`${(i - (lineas.length - 1) / 2) * 1.1 + 0.35}em`}>
@@ -45,6 +46,7 @@ export function MapaPutumayo({
   rio,
   pais,
   seleccionado = null,
+  alElegir,
 }: {
   titulo: string
   descripcion: string
@@ -53,11 +55,16 @@ export function MapaPutumayo({
   /** Rótulo del mapa de ubicación. */
   pais: string
   seleccionado?: Destacado | null
+  /** Se eligió un municipio destacado con el puntero. */
+  alElegir?: (id: Destacado, medio: 'cursor' | 'clic') => void
 }) {
   const { ubicacion } = MAPA_GEO
+  const puntero = usePunteroMapa(alElegir)
   return (
     <div className="@container overflow-hidden">
+      {/* Los gestos son un atajo de puntero: no hay nada enfocable en el mapa y el teclado usa la lista. */}
       <svg
+        {...puntero}
         role="img"
         aria-labelledby="mapa-putumayo-titulo"
         aria-describedby="mapa-putumayo-desc"
@@ -80,7 +87,11 @@ export function MapaPutumayo({
               href={`#mun-${m.id}`}
               data-municipio={m.id}
               className={
-                m.id === seleccionado ? 'fill-chagra-oscura' : esDestacado(m.id) ? 'fill-chagra' : 'fill-tierra-suave'
+                m.id === seleccionado
+                  ? 'cursor-pointer fill-chagra-oscura'
+                  : esDestacado(m.id)
+                    ? 'cursor-pointer fill-chagra'
+                    : 'fill-tierra-suave'
               }
             />
           ))}

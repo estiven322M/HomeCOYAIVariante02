@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderAt } from '@test/render'
 import { dict } from '@/content'
 import { NBSP, type Proyecto } from '@/content/es/proyectos'
@@ -10,6 +10,7 @@ import { MUNICIPIOS } from '@/content/territorio'
 import { LangFromUrl } from '@/shared/i18n'
 import { pathFor } from '@/shared/i18n/routes'
 import { Proyectos } from './components/Proyectos'
+import { ESPERA_CURSOR } from './usePunteroMapa'
 
 const langs = [
   ['es', '/proyectos/'],
@@ -234,6 +235,59 @@ describe('resguardos y cabildos: mapa del Putumayo', () => {
     await user.click(orito)
     expect(oscuros()).toEqual([])
     expect(container.querySelector('use.stroke-ocre')).toBeNull()
+  })
+})
+
+describe('resguardos y cabildos: vinculación del mapa con la lista', () => {
+  const montar = () => {
+    const user = userEvent.setup()
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    const forma = (id: string) => container.querySelector(`[data-municipio="${id}"]`)!
+    const abiertos = () =>
+      [...container.querySelectorAll('button[id^="municipio-"][aria-expanded="true"]')].map((b) =>
+        b.id.replace(/^municipio-|-btn$/g, ''),
+      )
+    return { user, container, forma, abiertos }
+  }
+  const pausa = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)))
+
+  it('pasar el ratón abre tras una breve espera; cruzar sin detenerse no abre; salir no cierra', async () => {
+    const { user, forma, abiertos } = montar()
+    await user.hover(forma('orito'))
+    await user.unhover(forma('orito'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual([])
+    await user.hover(forma('orito'))
+    expect(abiertos()).toEqual([])
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['orito'])
+    await user.unhover(forma('orito'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['orito'])
+  })
+
+  it('el clic en la forma o en el nombre abre uno solo, desplaza lo mínimo y no cierra al repetirlo', async () => {
+    const desplazar = vi.fn()
+    Element.prototype.scrollIntoView = desplazar
+    const { user, container, forma, abiertos } = montar()
+    await user.click(forma('mocoa'))
+    expect(abiertos()).toEqual(['mocoa'])
+    await user.click(forma('mocoa'))
+    expect(abiertos()).toEqual(['mocoa'])
+    await user.click(container.querySelector('text[data-rotulo="puerto-asis"] tspan')!)
+    expect(abiertos()).toEqual(['puerto-asis'])
+    expect(desplazar).toHaveBeenLastCalledWith(expect.objectContaining({ block: 'nearest' }))
+    expect(desplazar.mock.contexts.at(-1)).toBe(container.querySelector('#municipio-puerto-asis-btn')!.closest('li'))
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('el toque abre sin esperar y los otros nueve municipios no hacen nada', async () => {
+    const { user, forma, abiertos } = montar()
+    await user.pointer({ keys: '[TouchA]', target: forma('puerto-leguizamo') })
+    expect(abiertos()).toEqual(['puerto-leguizamo'])
+    await user.click(forma('puerto-guzman'))
+    await pausa(ESPERA_CURSOR + 60)
+    expect(abiertos()).toEqual(['puerto-leguizamo'])
   })
 })
 

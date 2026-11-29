@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { Proyecto } from '@/content/es/proyectos'
 import { MUNICIPIOS, PRESENCIA, type Presencia } from '@/content/territorio'
 import { LeyendaMapa } from '@/features/proyectos/components/LeyendaMapa'
@@ -23,6 +24,17 @@ export function Resguardos({ slug, data }: { slug: string; data: Textos }) {
   useLayoutEffect(() => setAbierto(null), [])
   const presencia = PRESENCIA[slug]
   if (!presencia) return null
+
+  /** Desde el mapa solo se abre. Con clic o toque, además, se desplaza lo mínimo para que se vea el panel. */
+  const elegirEnMapa = (id: Presencia['municipio'], medio: 'cursor' | 'clic') => {
+    flushSync(() => setAbierto(id))
+    if (medio !== 'clic') return
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    document
+      .getElementById(`municipio-${id}-panel`)
+      ?.closest('li')
+      ?.scrollIntoView?.({ block: 'nearest', behavior: quieto ? 'instant' : 'smooth' })
+  }
   return (
     <section className="px-6 py-24">
       <div className="mx-auto max-w-6xl">
@@ -38,6 +50,7 @@ export function Resguardos({ slug, data }: { slug: string; data: Textos }) {
                 rio={data.mapa.rio}
                 pais={data.mapa.pais}
                 seleccionado={abierto === 'todos' ? null : abierto}
+                alElegir={elegirEnMapa}
               />
             </div>
             <LeyendaMapa data={data.mapa} />
