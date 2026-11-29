@@ -960,6 +960,28 @@ describe('foto vertical completa', () => {
         })
         expect(caja.ancho).toBeCloseTo(ancho, 0)
         expect(caja.ancho / caja.alto).toBeCloseTo(893 / 1600, 3)
+        if (width === 1440) {
+          // Centrada en la segunda columna de la rejilla; la ficha de la lengua (Proyectos), con su ancho y posición.
+          const medidas = await page.locator(`main img[src="${base}-893.webp"]`).evaluate((img) => {
+            const seccion = img.closest('section')!
+            const rejilla = seccion.querySelector('.grid')!
+            const inicio =
+              rejilla.children[0]!.getBoundingClientRect().right + parseFloat(getComputedStyle(rejilla).columnGap)
+            const foto = img.parentElement!.getBoundingClientRect()
+            const ficha = seccion.querySelector('[aria-labelledby="ficha-lengua"]')?.getBoundingClientRect()
+            return {
+              columna: (inicio + rejilla.getBoundingClientRect().right) / 2,
+              foto: [foto.left + foto.width / 2, foto.left, foto.width] as const,
+              ficha: ficha && ([ficha.left, ficha.width] as const),
+            }
+          })
+          expect(medidas.foto[0]).toBeCloseTo(medidas.columna, 0)
+          expect(Boolean(medidas.ficha)).toBe(pagina === 'proyectos')
+          if (medidas.ficha) {
+            expect(medidas.ficha[0]).toBeCloseTo(medidas.foto[1], 0)
+            expect(medidas.ficha[1]).toBeCloseTo(medidas.foto[2], 0)
+          }
+        }
         await ctx.close()
       }
     },

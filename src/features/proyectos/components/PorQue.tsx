@@ -27,7 +27,7 @@ export function PorQue({ data }: { data: Proyecto['porQue'] }) {
             <p className="mt-5 font-serif text-heading font-light italic text-chagra">{data.quote}</p>
           </blockquote>
         </div>
-        <div className="md:w-full md:max-w-[360px] md:justify-self-end">
+        <div className="md:w-full md:max-w-[360px] md:justify-self-center">
           <figure className="relative mx-auto aspect-[893/1600] w-full max-w-[360px] overflow-hidden bg-tierra-suave">
             <FillImage
               spec={IMAGES.retrato}

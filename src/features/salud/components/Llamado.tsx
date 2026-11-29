@@ -25,7 +25,7 @@ export function Llamado() {
             <p className="mt-5 font-serif text-heading font-light italic text-chagra">{l.quote}</p>
           </blockquote>
         </div>
-        <figure className="relative mx-auto aspect-[893/1600] w-full max-w-[360px] overflow-hidden bg-tierra-suave md:mr-0">
+        <figure className="relative mx-auto aspect-[893/1600] w-full max-w-[360px] overflow-hidden bg-tierra-suave">
           <FillImage
             spec={IMAGES.llamado}
             tone="claro"

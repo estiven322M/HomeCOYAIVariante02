@@ -328,8 +328,9 @@ de color y sin nada superpuesto por código.
   sus búferes intermedios vuelven a comprimir y descartan el perfil. Medido contra el original, la media de cada canal
   cambia 0,17 niveles de 255 como máximo. Pesos: 480 px ≈ 96 KB; 893 px, entre 262 y 305 KB.
 - **Caja:** `aspect-[893/1600]` (la proporción exacta; 9:16 sería 0,5625 y no 0,5581), así que `object-cover` no recorta.
-  Mide 360 px de ancho como máximo (360×645), para que quepa entera en una pantalla de 768 px de alto. En escritorio va
-  pegada al borde derecho; en Proyectos, la ficha de la lengua tiene su mismo ancho. En una columna única va centrada.
+  Mide 360 px de ancho como máximo (360×645), para que quepa entera en una pantalla de 768 px de alto. Va centrada en
+  su columna (en una sola columna, en la página); en Proyectos, en escritorio, la ficha de la lengua tiene su mismo ancho
+  y alineación.
 - **Texto alternativo:** describe solo la escena; los logos son parte de la imagen.
 
 El retrato del Taita que ocupaba antes «El llamado» ya no se publica; su original está en la historia de git.
