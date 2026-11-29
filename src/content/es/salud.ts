@@ -10,7 +10,7 @@ export const salud = {
   },
   llamado: {
     imageAlt:
-      'El Taita Victoriano Piaguaje Yaiguaje, sabedor siona, con corona de plumas multicolor y collares tradicionales',
+      'Interior de una maloca con techo de palma, abierta hacia la selva con luz de la mañana; en primer plano, un bejuco, hojas y un cuenco sobre hojas de palma.',
     label: 'El llamado',
     title: 'La medicina de la selva al servicio de la humanidad',
     paragraphs: [

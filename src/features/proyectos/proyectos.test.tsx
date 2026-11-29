@@ -76,10 +76,19 @@ describe('feature proyectos', () => {
     for (const svg of icons) expect(svg).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it.each(langs)('sin fotos todavía: marcadores sin texto y sin imágenes rotas (%s)', (lang, path) => {
-    const { container } = renderAt(<Pagina lang={lang} />, path)
-    expect(container.querySelectorAll('img')).toHaveLength(0)
-  })
+  it.each(langs)(
+    'solo hay foto en «por qué», con el logo encima; lo demás son marcadores sin texto (%s)',
+    (lang, path) => {
+      const { container } = renderAt(<Pagina lang={lang} />, path)
+      const marca = container.querySelector('[data-marca]')!
+      expect(marca).toHaveAttribute('aria-hidden', 'true')
+      const fotos = [...container.querySelectorAll('img')].filter((i) => !i.closest('[data-marca]'))
+      expect(fotos).toHaveLength(1)
+      expect(fotos[0]).toHaveAttribute('alt', dict[lang].proyectos.items[0].porQue.retratoAlt)
+      expect(fotos[0]).toHaveAttribute('src', '/proyectos/retrato-893.webp')
+      expect(fotos[0]!.parentElement).toContainElement(marca as HTMLElement)
+    },
+  )
 
   it.each(langs)('la línea de estado está oculta por defecto y sale si el contenido lo activa (%s)', (lang, path) => {
     const base = dict[lang].proyectos.items[0]

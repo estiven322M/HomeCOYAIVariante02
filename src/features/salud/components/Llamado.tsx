@@ -2,11 +2,12 @@ import { useLang } from '@/shared/i18n'
 import { IMAGES } from '@/features/salud/images'
 import { Diamond } from '@/shared/ui/Diamond'
 import { FillImage } from '@/shared/ui/FillImage'
+import { MarcaSobreFoto } from '@/shared/ui/MarcaSobreFoto'
 import { PatternZone } from '@/shared/ui/PatternZone'
 import { SubTitle } from '@/shared/ui/SubTitle'
 import { TextoCorrido } from '@/shared/ui/TextoCorrido'
 
-/** El llamado: texto justificado, cita destacada y retrato 4:5. Zona clara con el patrón lateral. */
+/** El llamado: texto justificado, cita destacada y foto 4:5 con el logo encima. Zona clara con el patrón lateral. */
 export function Llamado() {
   const l = useLang().t.salud.llamado
   return (
@@ -32,6 +33,7 @@ export function Llamado() {
             sizes="(min-width: 768px) 460px, calc(100vw - 48px)"
             alt={l.imageAlt}
           />
+          {IMAGES.llamado.available && <MarcaSobreFoto />}
         </figure>
       </div>
     </PatternZone>

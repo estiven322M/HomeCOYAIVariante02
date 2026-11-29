@@ -10,7 +10,7 @@ export const salud = {
   },
   llamado: {
     imageAlt:
-      'Taita Victoriano Piaguaje Yaiguaje, a Siona knowledge keeper, wearing a multicolored feather crown and traditional necklaces',
+      'Inside a maloca with a palm-thatched roof, open to the forest in the morning light; in the foreground, a vine, leaves and a bowl on palm fronds.',
     label: 'The call',
     title: 'The medicine of the rainforest in service of humanity',
     paragraphs: [

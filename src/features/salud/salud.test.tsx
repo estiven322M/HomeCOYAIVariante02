@@ -22,18 +22,32 @@ describe('feature salud', () => {
     expect(container.textContent).not.toMatch(/\[[^\]]+\]/)
   })
 
-  it.each(langs)('imágenes: hero decorativo; retrato y prácticas con texto alternativo (%s)', (lang, path) => {
-    const { container } = renderAt(<Salud />, path)
-    const s = dict[lang].salud
-    const imgs = [...container.querySelectorAll('img')]
-    const alts = imgs.map((i) => i.getAttribute('alt'))
-    expect(alts.every((a) => a !== null)).toBe(true) // ninguna sin atributo alt
-    expect(alts).toContain(s.llamado.imageAlt)
-    expect(s.llamado.imageAlt).toContain('Victoriano Piaguaje Yaiguaje')
-    for (const a of s.encuentros.imageAlts) expect(alts).toContain(a)
-    // El hero es decorativo (los demás, con texto salvo las de opacidad 0 del acordeón de escritorio).
-    expect(imgs.filter((i) => i.getAttribute('src')?.includes('/salud/hero'))[0]?.getAttribute('alt')).toBe('')
-  })
+  it.each(langs)(
+    'imágenes: hero decorativo; la del llamado y las prácticas con texto alternativo (%s)',
+    (lang, path) => {
+      const { container } = renderAt(<Salud />, path)
+      const s = dict[lang].salud
+      const imgs = [...container.querySelectorAll('img')]
+      const alts = imgs.map((i) => i.getAttribute('alt'))
+      expect(alts.every((a) => a !== null)).toBe(true) // ninguna sin atributo alt
+      expect(alts).toContain(s.llamado.imageAlt)
+      for (const a of s.encuentros.imageAlts) expect(alts).toContain(a)
+      // El hero es decorativo (los demás, con texto salvo las de opacidad 0 del acordeón de escritorio).
+      expect(imgs.filter((i) => i.getAttribute('src')?.includes('/salud/hero'))[0]?.getAttribute('alt')).toBe('')
+    },
+  )
+
+  it.each(langs)(
+    'El llamado: la foto 4:5 sin ampliar lleva el logo oficial encima, fuera de su texto (%s)',
+    (lang, path) => {
+      const { container } = renderAt(<Salud />, path)
+      const foto = [...container.querySelectorAll('img')].find((i) => i.alt === dict[lang].salud.llamado.imageAlt)!
+      expect(foto.getAttribute('src')).toBe('/salud/llamado-893.webp')
+      expect(foto.getAttribute('srcset')).toBe('/salud/llamado-480.webp 480w, /salud/llamado-893.webp 893w')
+      expect(foto.parentElement!.querySelector('[data-marca]')).toHaveAttribute('aria-hidden', 'true')
+      expect(container.querySelectorAll('[data-marca]')).toHaveLength(1)
+    },
+  )
 
   it.each(langs)('El llamado: dos párrafos justificados y una cita (%s)', (lang, path) => {
     const { container } = renderAt(<Salud />, path)

@@ -303,7 +303,7 @@ organización antes de publicar. Sin textos entre corchetes (un test lo impide).
   un `useLayoutEffect` pasa a una sola abierta antes de pintar (mismo patrón que el intro). El **protocolo** es un acordeón
   que se puede cerrar y sale abierto sin JavaScript.
 - **Justificado:** solo los dos párrafos de «El llamado» (`TextoCorrido`); Seguridad, prácticas y protocolo van a la izquierda.
-- **Imágenes** (`features/salud/images.ts`): hero, llamado (4:5, el Taita Victoriano Piaguaje Yaiguaje) y 4 prácticas (4:5);
+- **Imágenes** (`features/salud/images.ts`): hero, llamado (4:5, maloca con el logo encima; ver «Foto con logo») y 4 prácticas (4:5);
   las 6 están activas (originales en `assets-src/salud/`, derivados en `public/salud/`).
   El hero es decorativo (`alt=""`); el retrato y las prácticas llevan `imageAlt`/`imageAlts` en `content/{es,en}/salud.ts`
   (en el acordeón de escritorio solo la imagen visible lleva alt). Si falta alguna (`available: false`) se ve
@@ -316,6 +316,23 @@ organización antes de publicar. Sin textos entre corchetes (un test lo impide).
 - **Formulario** (`Solicitar`, `SolicitudForm`): Netlify Forms con interruptor `VITE_FORMS_ENABLED`; ver
   [ADR 0009](./adr/0009-formularios.md). Rutas `/gracias/` (`/en/thank-you/`) y `/privacidad/` (`/en/privacy/`) fuera de
   `NAV_KEYS` y con `noindex` (`NOINDEX_ROUTES`).
+
+## Foto con logo (`MarcaSobreFoto`)
+
+La foto de «El llamado» (Salud) y la de «¿Por qué es importante…?» (Proyectos) llevan el logo de la marca, que pidieron
+los interesados. Va **por código** (`shared/ui/MarcaSobreFoto`), nunca incrustado: el tigre (`/favicon.svg`) arriba a la
+derecha y el logotipo claro del encabezado (`/branding/ecoyai_titulo_claro.svg`) centrado abajo, sobre un degradado solo
+en esa franja. Es decorativo (`aria-hidden`); el texto alternativo describe solo la foto. Se mide en porcentajes de una
+caja 4:5, así que en móvil se ve más pequeño.
+
+Las imágenes entregadas (893×1600) traían otros dos logos incrustados, con colores que no son los de la marca. Los
+originales versionados (`assets-src/salud/llamado.webp` y `assets-src/proyectos/retrato.webp`, 893×1116, sin pérdida)
+son el recorte 4:5 que los deja fuera: **y = 260 a 1376** en Salud y **298 a 1414** en Proyectos. Grado `serie`, sin
+ampliar (derivados de 480 y 893 px). El logotipo cabe bajo la escena en estas dos fotos (el bejuco y el cuenco quedan a
+los lados; la tableta, por encima): con otra foto hay que volver a comprobarlo. En escritorio la caja mide 453 px, así
+que en pantallas de alta densidad (906 px) se usan los 893.
+
+El retrato del Taita que ocupaba antes «El llamado» ya no se publica; su original está en la historia de git.
 
 ## Página Proyectos (lengua Siona)
 
@@ -342,9 +359,9 @@ una zona clara con `Resguardos` + `Compromiso` y `Llamado`. Contenido: `t.proyec
 - **«Zio Bain» sin partirse.** El título del hero usa un espacio de no separación (`NBSP`, exportada por `content/es/proyectos.ts`);
   el `<title>` y la descripción para buscadores van en texto plano.
 - **Imágenes** (`features/proyectos/images.ts`): hero (16:9, `selva`), retrato (4:5, `serie`), 3 tarjetas (4:3, `serie`) y fondo del
-  llamado (16:9, `selva`), en `assets-src/proyectos/` (nombres y tamaños mínimos en ese archivo). Todas `available: false` por
-  ahora: se ve `ImagePlaceholder` sin texto. Al llegar: `pnpm images proyectos`, `available: true` y escribir `retratoAlt` e
-  `imageAlt` de las tarjetas (el hero y el fondo son decorativos).
+  llamado (16:9, `selva`), en `assets-src/proyectos/` (nombres y tamaños mínimos en ese archivo). Solo el retrato está activo
+  (con el logo encima; ver «Foto con logo»); las demás siguen `available: false`: se ve `ImagePlaceholder` sin texto. Al
+  llegar: `pnpm images proyectos`, `available: true` y escribir `imageAlt` de las tarjetas (el hero y el fondo son decorativos).
 - **Componentes compartidos nuevos.** `shared/ui/FillImage` (imagen que rellena su contenedor o marcador; la usan Salud y Proyectos,
   cada una con su `ImageSpec` en su `images.ts`) y `pageHeroImage` (de `PageHero`). `PageHero` tiene altura **mínima**, no fija: en móvil un
   texto largo hace crecer el hero en vez de quedar bajo el encabezado fijo.

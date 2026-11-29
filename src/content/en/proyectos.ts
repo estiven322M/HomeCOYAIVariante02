@@ -35,7 +35,8 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
           'Today, this language faces a critical risk of disappearing. The decline in active speakers —mostly elderly adults— and the limits of formal teaching have weakened its transmission to children and young people in the different resguardos. Protecting the Siona language means safeguarding an entire system of thought and the intangible cultural heritage of humanity.',
         ],
         quote: '“Protecting the Siona language means safeguarding an entire system of thought.”',
-        retratoAlt: '',
+        retratoAlt:
+          'An older man and a girl sit talking on a woven mat inside a maloca; beside them are a notebook and a tablet.',
         ficha: {
           title: 'Language profile',
           rows: [

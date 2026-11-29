@@ -1,6 +1,7 @@
 /**
  * Imágenes de Proyectos (derivados de `pnpm images` en `public/proyectos/`, originales en `assets-src/proyectos/`).
- * Mientras un original no exista (`available: false`) la página muestra un marcador de la paleta, sin texto.
+ * Hoy solo está el retrato. Mientras un original no exista (`available: false`) la página muestra un marcador de la
+ * paleta, sin texto.
  * Hero y llamado son decorativas (`alt=""`); el retrato y las tres tarjetas llevan su texto alternativo en
  * `content/{es,en}/proyectos.ts` (`retratoAlt`, `frentes[].imageAlt`), que se redacta con la foto delante.
  * Al llegar una imagen: copia el original a `assets-src/proyectos/` con el nombre de abajo, ejecuta
@@ -25,7 +26,8 @@ const card = (base: string): ImageSpec => ({ available: false, base, widths: [48
 
 export const IMAGES = {
   hero: wide('/proyectos/hero'),
-  retrato: { available: false, base: '/proyectos/retrato', widths: [480, 900], width: 900, height: 1125 } as ImageSpec,
+  // 4:5 sin ampliar (el original mide 893×1116). El logo va encima, por código (MarcaSobreFoto).
+  retrato: { available: true, base: '/proyectos/retrato', widths: [480, 893], width: 893, height: 1116 } as ImageSpec,
   frentes: [
     card('/proyectos/frente-1-corpus'),
     card('/proyectos/frente-2-ia'),
