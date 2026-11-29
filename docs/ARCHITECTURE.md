@@ -350,13 +350,25 @@ una zona clara con `Resguardos` + `Compromiso` y `Llamado`. Contenido: `t.proyec
   (oscura), el hero y el llamado quedan fuera.
 - **Justificado:** solo los dos párrafos de «Por qué» y la entradilla de «Compromiso» (`TextoCorrido`). La ficha, las tarjetas,
   las referencias y la entradilla serif de la iniciativa van a la izquierda.
-- **Resguardos y mapa.** `Resguardos` usa el `Disclosure` compartido, abierto en el HTML y en el primer render (sin JavaScript se
-  ve la lista; abierto también en móvil). El mapa (`MapaResguardos`) es un SVG inline con `role="img"` y una descripción
-  (`mapa.desc`); la lista basta por sí sola. **La geometría** (trazados de los ríos y posición y rótulo de cada resguardo) está en
-  `features/proyectos/mapa.ts` (`MAPAS` por `slug`): **añadir un resguardo es añadir una fila** a `resguardos` (aparece en el mapa y en
-  la lista), más su mención en `mapa.desc` (una prueba lo comprueba). En `content` solo va lo traducible (nombre de cada río por `id`,
-  leyenda y descripción). Los nombres de los resguardos son nombres propios y viven en `mapa.ts`. En móvil el texto del SVG se
-  agranda (unidades del `viewBox`) y los rótulos se colocan con `label.{dx,dy,anchor}` para que no se solapen.
+- **Resguardos y cabildos: datos.** Municipios, resguardos y cabildos son nombres propios y van una sola vez en
+  `content/territorio.ts` (`PRESENCIA` por `slug`, en el orden en que se muestran). En `content/{es,en}` solo están los
+  rótulos, las palabras de los conteos (se calculan, `conteo.ts`) y los textos del mapa. Añadir un resguardo o un
+  cabildo es añadir su nombre a esa lista.
+- **Lista.** Un `Disclosure` por municipio: uno abierto a la vez y todos cerrados al cargar. El HTML sale con todos
+  abiertos (sin JavaScript se ve la lista completa) y se cierran tras hidratar, antes de pintar.
+- **Mapa** (`MapaPutumayo`, SVG inline, < 26 000 bytes). `role="img"` con nombre y descripción, sin nada enfocable. Según
+  el ancho de su contenedor (consulta de contenedor, 520 px) muestra los 13 nombres, el del río y el mapa de ubicación, o
+  solo los 4 destacados (y entonces recorta el margen izquierdo). Los bordes son del color del fondo; el municipio
+  abierto lleva `chagra-oscura` y contorno ocre con filo huito.
+- **Vinculación** (`usePunteroMapa`). El ratón sobre un municipio destacado o su nombre abre su panel tras 150 ms; el clic
+  o el toque, al momento, y además desplazan lo mínimo hasta el panel (sin animación con movimiento reducido). El mapa
+  nunca cierra. Es un atajo de puntero: el teclado usa la lista.
+- **Geometría.** `pnpm mapa` (`scripts/mapa.mjs`) genera `mapa-geo.ts` desde `assets-src/mapa/` (fuentes, descarga y
+  licencias en su README): límites del DANE (MGN 2025, CC BY 4.0), río de OpenStreetMap (ODbL) y contorno de Natural
+  Earth. El crédito bajo la leyenda (`LeyendaMapa`) lo exigen las dos primeras licencias: **no quitarlo**.
+- **Rótulos** (`mapa-rotulos.ts`, a mano, en unidades del `viewBox`): cada nombre va dentro de su municipio o fuera con
+  línea guía. Si se regenera la geometría o cambia un nombre o una fuente, `e2e/mapa.e2e.test.ts` comprueba en el
+  navegador que ninguno se salga, se corte, se solape o tape el río, y que cada guía salga de su municipio.
 - **«Zio Bain» sin partirse.** El título del hero usa un espacio de no separación (`NBSP`, exportada por `content/es/proyectos.ts`);
   el `<title>` y la descripción para buscadores van en texto plano.
 - **Imágenes** (`features/proyectos/images.ts`): hero (16:9, `selva`), retrato (893×1600, sin retoque), 3 tarjetas (4:3, `serie`) y fondo del

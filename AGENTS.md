@@ -15,6 +15,7 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
 - `pnpm build` — static output in `build/client` (one `index.html` per route and language). `pnpm preview` serves it.
 - `pnpm video <original>` — derivados del video de Eventos; el original no se versiona (ver ARCHITECTURE). `EVENTOS_DEMO=1 pnpm build` = demo con ejemplos, solo local.
 - `FOOTER_DEMO=1 pnpm build` (o `=parcial`) = pie con contacto y redes ficticios, solo local (ver «Pie global» en ARCHITECTURE).
+- `pnpm mapa` — regenera la geometría del mapa del Putumayo desde `assets-src/mapa/` (ver «Página Proyectos» en ARCHITECTURE).
 - `pnpm images` — genera los derivados `.webp` (sharp) a partir de `assets-src/` o `public/`; ver README.
 - `pnpm images galeria "<carpeta>"` — derivados de la Galería; sus originales no se versionan (ver «Página Galería» en ARCHITECTURE). `GALERIA_DEMO=1 pnpm build` = demo con ejemplos, solo local.
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm verify:build` and `pnpm test:e2e` (both after a build; e2e needs Chromium), `pnpm check` (all).
