@@ -98,6 +98,20 @@ const JOBS = [
     widths: [640, 960],
     quality: 78,
   },
+  // Junta directiva (retratos en tarjetas 4:5; el encuadre de cada uno, en src/features/nosotros/retratos.ts). El
+  // original de María es ya el recorte a medio cuerpo que pidió la organización (444×555): no se amplía.
+  ...[
+    ['franco', [240, 480, 720]],
+    ['juanita', [240, 480, 720]],
+    ['maria', [240, 444]],
+  ].map(([nombre, widths]) => ({
+    name: `junta-${nombre}`,
+    src: `assets-src/nosotros/junta/${nombre}`,
+    out: `public/nosotros/junta/${nombre}`,
+    widths,
+    quality: 74,
+    grade: 'serie',
+  })),
   // Salud (originales que entrega la organización en assets-src/salud/; se omiten mientras falten: `optional`).
   // Tras generarlos, `available: true` en src/features/salud/images.ts. La extensión del original puede ser .webp/.jpg/.png.
   {
