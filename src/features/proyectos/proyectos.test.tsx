@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { renderAt } from '@test/render'
 import { dict } from '@/content'
 import { NBSP, type Proyecto } from '@/content/es/proyectos'
+import { MUNICIPIOS } from '@/content/territorio'
 import { LangFromUrl } from '@/shared/i18n'
 import { pathFor } from '@/shared/i18n/routes'
 import { Proyectos } from './components/Proyectos'
@@ -175,6 +176,64 @@ describe('resguardos y cabildos: lista por municipio', () => {
     }
     const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
     for (const n of ['Santa Cruz de Piñuña Blanco', 'El Hacha']) expect(container.textContent).not.toContain(n)
+  })
+})
+
+describe('resguardos y cabildos: mapa del Putumayo', () => {
+  it.each(langs)('es una imagen con nombre y descripción, sin nada enfocable (%s)', (lang, path) => {
+    renderAt(<Pagina lang={lang} />, path)
+    const m = dict[lang].proyectos.items[0].resguardos.mapa
+    const svg = screen.getByRole('img', { name: m.titulo })
+    expect(svg).toHaveAccessibleDescription(m.desc)
+    for (const n of ['Puerto Asís', 'Puerto Leguízamo', 'Orito', 'Mocoa']) expect(m.desc).toContain(n)
+    expect(svg.querySelectorAll('a, button, [tabindex]')).toHaveLength(0)
+    expect(svg.textContent).toContain(m.rio)
+  })
+
+  it.each(langs)(
+    'los 13 municipios, con los 4 destacados en chagra; los 13 nombres y los 4 solos (%s)',
+    (lang, path) => {
+      const { container } = renderAt(<Pagina lang={lang} />, path)
+      const formas = [...container.querySelectorAll('[data-municipio]')]
+      expect(formas.map((f) => f.getAttribute('data-municipio')).sort()).toEqual(Object.keys(MUNICIPIOS).sort())
+      expect(
+        formas.filter((f) => f.classList.contains('fill-chagra')).map((f) => f.getAttribute('data-municipio')),
+      ).toEqual(['mocoa', 'orito', 'puerto-asis', 'puerto-leguizamo'])
+      const nombres = [...container.querySelectorAll('text[data-rotulo]')].map((t) => t.getAttribute('data-rotulo'))
+      expect(nombres).toHaveLength(4 + 13 + 1) // disposición estrecha + amplia + río (el CSS muestra una de las dos)
+    },
+  )
+
+  it.each(langs)('leyenda de dos colores y crédito con enlaces; sin «Mapa de referencia» (%s)', (lang, path) => {
+    const { container } = renderAt(<Pagina lang={lang} />, path)
+    const m = dict[lang].proyectos.items[0].resguardos.mapa
+    for (const t of Object.values(m.leyenda)) expect(screen.getByText(t)).toBeInTheDocument()
+    const credito = container.querySelector('[data-credito]')!
+    expect(credito.textContent).toContain('Departamento Administrativo Nacional de Estadística - DANE: www.dane.gov.co')
+    expect(credito.textContent).toContain(m.credito.adaptacion)
+    expect([...credito.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+      'https://www.dane.gov.co',
+      'https://creativecommons.org/licenses/by/4.0/',
+      'https://www.openstreetmap.org/copyright',
+    ])
+    expect(container.textContent).not.toMatch(/Mapa de referencia|Reference map/i)
+  })
+
+  it('el municipio del panel abierto se destaca; al cerrar, ninguno', async () => {
+    const user = userEvent.setup()
+    const { container } = renderAt(<Pagina lang="es" />, '/proyectos/')
+    const oscuros = () =>
+      [...container.querySelectorAll('[data-municipio].fill-chagra-oscura')].map((f) =>
+        f.getAttribute('data-municipio'),
+      )
+    expect(oscuros()).toEqual([])
+    const orito = screen.getByRole('button', { name: /^Orito/ })
+    await user.click(orito)
+    expect(oscuros()).toEqual(['orito'])
+    expect(container.querySelector('use.stroke-ocre')).toHaveAttribute('href', '#mun-orito')
+    await user.click(orito)
+    expect(oscuros()).toEqual([])
+    expect(container.querySelector('use.stroke-ocre')).toBeNull()
   })
 })
 

@@ -44,6 +44,17 @@ export type Proyecto = {
     grupos: { resguardos: string; cabildos: string }
     /** Palabra de cada conteo («4 resguardos · 1 cabildo»): singular y plural. */
     conteo: { resguardos: { uno: string; varios: string }; cabildos: { uno: string; varios: string } }
+    mapa: {
+      /** Nombre y descripción accesibles del mapa. */
+      titulo: string
+      desc: string
+      rio: string
+      /** Rótulo del mapa de ubicación. */
+      pais: string
+      leyenda: { destacados: string; otros: string }
+      /** Partes traducibles del crédito de las fuentes (la cita del DANE y las licencias van en el componente). */
+      credito: { limites: string; adaptacion: string; rio: string; osm: string }
+    }
   }
   compromiso: {
     label: string
@@ -132,6 +143,19 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
         conteo: {
           resguardos: { uno: 'resguardo', varios: 'resguardos' },
           cabildos: { uno: 'cabildo', varios: 'cabildos' },
+        },
+        mapa: {
+          titulo: 'Mapa de los municipios del Putumayo',
+          desc: 'Trece municipios, con Puerto Asís, Puerto Leguízamo, Orito y Mocoa destacados; el río Putumayo y la ubicación del departamento en Colombia. La lista detalla sus resguardos y cabildos.',
+          rio: 'Río Putumayo',
+          pais: 'Colombia',
+          leyenda: { destacados: 'Municipios donde opera ÉCOYAI', otros: 'Otros municipios del Putumayo' },
+          credito: {
+            limites: 'Límites:',
+            adaptacion: 'simplificados',
+            rio: 'Río:',
+            osm: '© colaboradores de OpenStreetMap',
+          },
         },
       },
       compromiso: {

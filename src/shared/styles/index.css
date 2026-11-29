@@ -21,6 +21,9 @@
   --color-huito: #1c2233;
   --color-chagra: #4e6b3a;
   --color-verde-hoja: #718b5a;
+  --color-chagra-oscura: #3a5229; /* municipio seleccionado en el mapa (arena encima: 7,0:1) */
+  --color-rio: #4f7396; /* cauce en el mapa */
+  --color-rio-oscuro: #3d5c7a; /* nombre del río sobre arena clara: 6,1:1 */
   /* Acento (10%) */
   --color-achiote: #9e3b22;
   --color-ocre: #d9a21b;

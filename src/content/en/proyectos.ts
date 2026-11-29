@@ -81,6 +81,19 @@ export const proyectos: { items: [Proyecto, ...Proyecto[]] } = {
           resguardos: { uno: 'resguardo', varios: 'resguardos' },
           cabildos: { uno: 'cabildo', varios: 'cabildos' },
         },
+        mapa: {
+          titulo: 'Map of the municipalities of Putumayo',
+          desc: 'Thirteen municipalities, with Puerto Asís, Puerto Leguízamo, Orito and Mocoa highlighted; the Putumayo River and the location of the department in Colombia. The list details their resguardos and cabildos.',
+          rio: 'Putumayo River',
+          pais: 'Colombia',
+          leyenda: { destacados: 'Municipalities where ÉCOYAI operates', otros: 'Other municipalities in Putumayo' },
+          credito: {
+            limites: 'Boundaries:',
+            adaptacion: 'simplified',
+            rio: 'River:',
+            osm: '© OpenStreetMap contributors',
+          },
+        },
       },
       compromiso: {
         label: 'Protection framework',
