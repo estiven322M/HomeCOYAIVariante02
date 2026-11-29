@@ -303,34 +303,34 @@ organización antes de publicar. Sin textos entre corchetes (un test lo impide).
   un `useLayoutEffect` pasa a una sola abierta antes de pintar (mismo patrón que el intro). El **protocolo** es un acordeón
   que se puede cerrar y sale abierto sin JavaScript.
 - **Justificado:** solo los dos párrafos de «El llamado» (`TextoCorrido`); Seguridad, prácticas y protocolo van a la izquierda.
-- **Imágenes** (`features/salud/images.ts`): hero, llamado (4:5, maloca con el logo encima; ver «Foto con logo») y 4 prácticas (4:5);
+- **Imágenes** (`features/salud/images.ts`): hero, llamado (maloca, 893×1600; ver «Fotos verticales con logos») y 4 prácticas (4:5);
   las 6 están activas (originales en `assets-src/salud/`, derivados en `public/salud/`).
-  El hero es decorativo (`alt=""`); el retrato y las prácticas llevan `imageAlt`/`imageAlts` en `content/{es,en}/salud.ts`
+  El hero es decorativo (`alt=""`); la del llamado y las prácticas llevan `imageAlt`/`imageAlts` en `content/{es,en}/salud.ts`
   (en el acordeón de escritorio solo la imagen visible lleva alt). Si falta alguna (`available: false`) se ve
   `ImagePlaceholder`. `pnpm images` aplica un **grado de color** (`GRADES` en `scripts/images.mjs`, sin tocar los originales):
   `rio` (solo este hero: la foto del río es oscura y con `selva` no se reconocía; más brillo, viñeta suave y algo de calidez;
   el hero usa además `object-[20%_center]` en pantallas estrechas para que se vea la orilla y, de 1024 a 1279 px, encuadre abajo y `brightness-90` por contraste) y `serie`
-  (retrato y prácticas: ajuste leve). Recortes: retrato 4:5 desplazado a la derecha; hero (el río) girado 1° y recortado solo
-  lo necesario para quitar los bordes del giro (1260×936, no se amplía). Pesos máximos: hero 1260 px ≈ 38 KB; el resto ≤ 150 KB (prácticas y retrato a 900 px; la práctica 3,
+  (prácticas: ajuste leve; la del llamado va sin retoque). Recortes: hero (el río) girado 1° y recortado solo
+  lo necesario para quitar los bordes del giro (1260×936, no se amplía). Pesos máximos: hero 1260 px ≈ 38 KB; las prácticas ≤ 150 KB (a 900 px; la práctica 3,
   una foto ruidosa, usa `denoise`).
 - **Formulario** (`Solicitar`, `SolicitudForm`): Netlify Forms con interruptor `VITE_FORMS_ENABLED`; ver
   [ADR 0009](./adr/0009-formularios.md). Rutas `/gracias/` (`/en/thank-you/`) y `/privacidad/` (`/en/privacy/`) fuera de
   `NAV_KEYS` y con `noindex` (`NOINDEX_ROUTES`).
 
-## Foto con logo (`MarcaSobreFoto`)
+## Fotos verticales con logos
 
-La foto de «El llamado» (Salud) y la de «¿Por qué es importante…?» (Proyectos) llevan el logo de la marca, que pidieron
-los interesados. Va **por código** (`shared/ui/MarcaSobreFoto`), nunca incrustado: el tigre (`/favicon.svg`) arriba a la
-derecha y el logotipo claro del encabezado (`/branding/ecoyai_titulo_claro.svg`) centrado abajo, sobre un degradado solo
-en esa franja. Es decorativo (`aria-hidden`); el texto alternativo describe solo la foto. Se mide en porcentajes de una
-caja 4:5, así que en móvil se ve más pequeño.
+La foto de «El llamado» (Salud) y la de «¿Por qué es importante…?» (Proyectos) se publican **tal como las entregó la
+organización** (decisión de los interesados): 893×1600, con sus logos incrustados y sus colores. Sin recorte, sin grado
+de color y sin nada superpuesto por código.
 
-Las imágenes entregadas (893×1600) traían otros dos logos incrustados, con colores que no son los de la marca. Los
-originales versionados (`assets-src/salud/llamado.webp` y `assets-src/proyectos/retrato.webp`, 893×1116, sin pérdida)
-son el recorte 4:5 que los deja fuera: **y = 260 a 1376** en Salud y **298 a 1414** en Proyectos. Grado `serie`, sin
-ampliar (derivados de 480 y 893 px). El logotipo cabe bajo la escena en estas dos fotos (el bejuco y el cuenco quedan a
-los lados; la tableta, por encima): con otra foto hay que volver a comprobarlo. En escritorio la caja mide 453 px, así
-que en pantallas de alta densidad (906 px) se usan los 893.
+- **Derivados** (`fiel: true` en `scripts/images.mjs`): solo cambio de tamaño y formato, directo del original a WebP
+  (calidad 86, `smartSubsample`), con su perfil ICC (sRGB) y sin ampliar: 480 y 893 px. La ruta general no sirve aquí:
+  sus búferes intermedios vuelven a comprimir y descartan el perfil. Medido contra el original, la media de cada canal
+  cambia 0,17 niveles de 255 como máximo. Pesos: 480 px ≈ 96 KB; 893 px, entre 262 y 305 KB.
+- **Caja:** `aspect-[893/1600]` (la proporción exacta; 9:16 sería 0,5625 y no 0,5581), así que `object-cover` no recorta.
+  Mide 360 px de ancho como máximo (360×645), para que quepa entera en una pantalla de 768 px de alto. En escritorio va
+  pegada al borde derecho; en Proyectos, la ficha de la lengua tiene su mismo ancho. En una columna única va centrada.
+- **Texto alternativo:** describe solo la escena; los logos son parte de la imagen.
 
 El retrato del Taita que ocupaba antes «El llamado» ya no se publica; su original está en la historia de git.
 
@@ -358,9 +358,9 @@ una zona clara con `Resguardos` + `Compromiso` y `Llamado`. Contenido: `t.proyec
   agranda (unidades del `viewBox`) y los rótulos se colocan con `label.{dx,dy,anchor}` para que no se solapen.
 - **«Zio Bain» sin partirse.** El título del hero usa un espacio de no separación (`NBSP`, exportada por `content/es/proyectos.ts`);
   el `<title>` y la descripción para buscadores van en texto plano.
-- **Imágenes** (`features/proyectos/images.ts`): hero (16:9, `selva`), retrato (4:5, `serie`), 3 tarjetas (4:3, `serie`) y fondo del
+- **Imágenes** (`features/proyectos/images.ts`): hero (16:9, `selva`), retrato (893×1600, sin retoque), 3 tarjetas (4:3, `serie`) y fondo del
   llamado (16:9, `selva`), en `assets-src/proyectos/` (nombres y tamaños mínimos en ese archivo). Solo el retrato está activo
-  (con el logo encima; ver «Foto con logo»); las demás siguen `available: false`: se ve `ImagePlaceholder` sin texto. Al
+  (ver «Fotos verticales con logos»); las demás siguen `available: false`: se ve `ImagePlaceholder` sin texto. Al
   llegar: `pnpm images proyectos`, `available: true` y escribir `imageAlt` de las tarjetas (el hero y el fondo son decorativos).
 - **Componentes compartidos nuevos.** `shared/ui/FillImage` (imagen que rellena su contenedor o marcador; la usan Salud y Proyectos,
   cada una con su `ImageSpec` en su `images.ts`) y `pageHeroImage` (de `PageHero`). `PageHero` tiene altura **mínima**, no fija: en móvil un

@@ -37,17 +37,14 @@ describe('feature salud', () => {
     },
   )
 
-  it.each(langs)(
-    'El llamado: la foto 4:5 sin ampliar lleva el logo oficial encima, fuera de su texto (%s)',
-    (lang, path) => {
-      const { container } = renderAt(<Salud />, path)
-      const foto = [...container.querySelectorAll('img')].find((i) => i.alt === dict[lang].salud.llamado.imageAlt)!
-      expect(foto.getAttribute('src')).toBe('/salud/llamado-893.webp')
-      expect(foto.getAttribute('srcset')).toBe('/salud/llamado-480.webp 480w, /salud/llamado-893.webp 893w')
-      expect(foto.parentElement!.querySelector('[data-marca]')).toHaveAttribute('aria-hidden', 'true')
-      expect(container.querySelectorAll('[data-marca]')).toHaveLength(1)
-    },
-  )
+  it.each(langs)('El llamado: la foto vertical entera, sin ampliar y sin nada superpuesto (%s)', (lang, path) => {
+    const { container } = renderAt(<Salud />, path)
+    const foto = [...container.querySelectorAll('img')].find((i) => i.alt === dict[lang].salud.llamado.imageAlt)!
+    expect(foto.getAttribute('src')).toBe('/salud/llamado-893.webp')
+    expect(foto.getAttribute('srcset')).toBe('/salud/llamado-480.webp 480w, /salud/llamado-893.webp 893w')
+    expect([foto.getAttribute('width'), foto.getAttribute('height')]).toEqual(['893', '1600'])
+    expect(foto.parentElement!.children).toHaveLength(1)
+  })
 
   it.each(langs)('El llamado: dos párrafos justificados y una cita (%s)', (lang, path) => {
     const { container } = renderAt(<Salud />, path)

@@ -8,7 +8,7 @@
  * `pnpm images proyectos`, pon `available: true` y escribe su texto alternativo (las decorativas, `alt=""`).
  *
  * Archivos esperados (proporción · mínimo · grado de color):
- *   hero.webp · 16:9 · 1920×1080 · selva        retrato.webp · 4:5 · 900×1125 · serie
+ *   hero.webp · 16:9 · 1920×1080 · selva        retrato.jpeg · 893×1600 · sin retoque
  *   frente-1-corpus.webp, frente-2-ia.webp, frente-3-formacion.webp · 4:3 · 960×720 · serie
  *   llamado.webp · 16:9 · 1920×1080 · selva
  */
@@ -26,8 +26,8 @@ const card = (base: string): ImageSpec => ({ available: false, base, widths: [48
 
 export const IMAGES = {
   hero: wide('/proyectos/hero'),
-  // 4:5 sin ampliar (el original mide 893×1116). El logo va encima, por código (MarcaSobreFoto).
-  retrato: { available: true, base: '/proyectos/retrato', widths: [480, 893], width: 893, height: 1116 } as ImageSpec,
+  // Entera, tal cual se entregó (893×1600, con sus logos): su caja tiene esa misma proporción.
+  retrato: { available: true, base: '/proyectos/retrato', widths: [480, 893], width: 893, height: 1600 } as ImageSpec,
   frentes: [
     card('/proyectos/frente-1-corpus'),
     card('/proyectos/frente-2-ia'),
