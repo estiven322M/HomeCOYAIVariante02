@@ -21,8 +21,9 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
 - **Adelanto de Misión y Visión en Inicio.** Se decidió **no** mostrarlo en la 2B (ni siquiera como enlaces sueltos).
   Retomarlo en el rediseño de Inicio; si se hace, leer las mismas claves de `content/nosotros` (sin copiar) y enlazar a
   `/nosotros/#mision`.
-- **Retratos de la junta directiva.** Los tres integrantes muestran iniciales hasta tener sus fotos (ver «Retratos» en
-  ARCHITECTURE); el Taita aparece en «Liderazgo ancestral» con su foto.
+- **Retratos de la junta directiva: resolución justa en María.** Su recorte a medio cuerpo mide 444×555 y no se amplía; en
+  escritorio la tarjeta mide 341 px, así que en pantallas de alta densidad se ve algo más suave que las otras. Para
+  mejorarla hace falta una foto más cercana o de más resolución. El Taita aparece aparte, en «Liderazgo ancestral».
 - **Descripciones muy cortas.** Las de Nosotros y Contacto (`common.nav[*].desc`, ~40 caracteres) son honestas pero
   débiles para buscadores. Mejorarlas con el contenido definitivo.
 - **Páginas con contenido por llegar.** `/colaborar/` reutiliza el texto de «Colaborar» más el aviso «Esta sección estará disponible

@@ -222,9 +222,15 @@ nuevas en `shared/ui`: `SubTitle` con numeración (`n="01"`) y
   (`.page-hero-velo-*`, en `PageHero`) mantienen el contraste AA del texto en todos los anchos (medido sobre la foto).
 - **Valores**: siete tarjetas sin numeración ni imagen, en rejilla de 1 → 2 → 4 columnas; desde 520 px la última ocupa
   dos columnas, así que no queda ninguna celda vacía (2 columnas: 4.ª fila; 4 columnas: 2.ª fila = 1 + 1 + 2).
-- **Retratos de la junta**: tres integrantes con iniciales (`members[].initials`) en un tono neutro, `aria-hidden` (el nombre
-  va al lado). Avatar en fila hasta `md`; desde `md`, rejilla de 3 columnas sin huecos. Cuando haya fotos, se añaden a
-  `members` y a `Portrait` (con derivados de `pnpm images`).
+- **Retratos de la junta**: tres tarjetas con foto **4:5** (todas iguales), decorativa (`alt=""`, `aria-hidden`: el nombre
+  va justo al lado). 72 px de ancho a la izquierda hasta `md`; desde `md`, rejilla de 3 columnas a todo el ancho. Van en
+  4:5 y no en 3:2 porque el original de Juanita (9:16, rostro muy cerca) en 3:2 perdía el cabello o el mentón, y el de
+  María dejaba de ser medio cuerpo, como pidió la organización.
+  `features/nosotros/retratos.ts` asocia cada `members[].id` con sus derivados y su punto focal (`object-position`).
+  Debajo de la foto quedan las iniciales: se ven si `available: false` o si la imagen no carga.
+  Originales en `assets-src/nosotros/junta/` y derivados con `pnpm images junta` (grado `serie`, sin ampliar). El de
+  María es ya el recorte a medio cuerpo (desde algo por encima de la cabeza hasta la cintura, 444×555, en PNG para no
+  comprimirlo dos veces) de la foto de cuerpo entero que entregó la organización.
 - **Imágenes**: derivados de `pnpm images` en `public/nosotros/` (hero, río Putumayo y el Taita). Las tarjetas de Misión y
   Visión no llevan foto; solo el rombo ocre decorativo que las une.
 
