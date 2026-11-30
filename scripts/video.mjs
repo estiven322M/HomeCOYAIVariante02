@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { herramienta } from './ffmpeg.mjs'
 
 /**
  * Fragmento del original (segundos): un bucle de 8 s con corte seco. Se probó fundir el final con el inicio, pero la
@@ -30,22 +31,6 @@ const SALIDA = 'public/video'
 const WEBM = join(SALIDA, 'eventos-hero.webm')
 const MP4 = join(SALIDA, 'eventos-hero.mp4')
 const POSTER = join(SALIDA, 'eventos-poster.jpg')
-
-function herramienta(nombre) {
-  const exe = process.platform === 'win32' ? `${nombre}.exe` : nombre
-  const carpetas = [process.env.FFMPEG_DIR, 'C:\\Program Files\\Shutter Encoder\\app\\Library'].filter(Boolean)
-  if (!process.env.FFMPEG_DIR) {
-    try {
-      execFileSync(nombre, ['-version'], { stdio: 'ignore' })
-      return nombre
-    } catch {
-      /* no está en el PATH */
-    }
-  }
-  const ruta = carpetas.map((c) => join(c, exe)).find((r) => existsSync(r))
-  if (!ruta) throw new Error(`No se encontró ${nombre}. Instálalo o define FFMPEG_DIR con la carpeta que lo contiene.`)
-  return ruta
-}
 
 const original = process.argv[2] ?? process.env.EVENTOS_VIDEO_ORIGINAL
 if (!original || !existsSync(original)) {

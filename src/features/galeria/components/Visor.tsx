@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useLang } from '@/shared/i18n'
 import { saveDataOrSlow } from '@/shared/lib/network'
+import { DialogoModal, useCierreUnico } from '@/shared/ui/DialogoModal'
 import { metaDe, type FotoPublicada } from '@/features/galeria/fotos'
 import { useDeslizar } from '@/features/galeria/useDeslizar'
 
@@ -18,8 +19,8 @@ function Icono({ trazo }: { trazo: string }) {
 }
 
 /**
- * Visor de fotos: diálogo modal nativo (aria-modal, foco atrapado, Esc) que recorre en círculo las fotos del filtro,
- * con ← →, botones o deslizando. No tiene animaciones. El historial lo lleva `useVisor`: `onCerrar` retrocede.
+ * Visor de fotos: un `DialogoModal` que recorre en círculo las fotos del filtro, con ← →, botones o deslizando. No
+ * tiene animaciones. El historial lo lleva `useVisor`: `onCerrar` retrocede.
  */
 export function Visor({
   fotos,
@@ -34,10 +35,7 @@ export function Visor({
 }) {
   const { t } = useLang()
   const c = t.galeria.visor
-  const dialogo = useRef<HTMLDialogElement>(null)
   const botonCerrar = useRef<HTMLButtonElement>(null)
-  /** Cada apertura se cierra una sola vez, aunque lleguen «cancel» y «close». */
-  const cerrando = useRef(false)
   /** La foto se anuncia al cambiar; al abrir ya la anuncia el diálogo. */
   const [cambiada, setCambiada] = useState(false)
 
@@ -49,32 +47,9 @@ export function Visor({
     setCambiada(true)
     onCambiar(vecina(paso).id)
   }
-  const cerrar = () => {
-    if (cerrando.current) return
-    cerrando.current = true
-    onCerrar()
-  }
+  const cerrar = useCierreUnico(onCerrar)
   const deslizar = useDeslizar(mover)
   const posicion = c.posicion.replace('{n}', String(indice + 1)).replace('{total}', String(total))
-
-  // Efecto de maquetación: al cerrar, el bloqueo se quita antes de que React Router restaure el desplazamiento.
-  useLayoutEffect(() => {
-    const d = dialogo.current
-    if (d && !d.open) d.showModal()
-    botonCerrar.current?.focus()
-    const { style } = document.documentElement
-    const antes = {
-      overflow: style.overflow,
-      scrollbarGutter: style.scrollbarGutter,
-      backgroundColor: style.backgroundColor,
-    }
-    style.overflow = 'hidden'
-    style.scrollbarGutter = 'stable' // sin la barra, la cuadrícula cambiaría de ancho y se recolocaría
-    style.backgroundColor = 'var(--color-huito)' // el hueco reservado para la barra, del color del visor
-    return () => {
-      Object.assign(style, antes)
-    }
-  }, [])
 
   const anteriorSrc = total > 1 ? vecina(-1).grande.src : undefined
   const siguienteSrc = total > 1 ? vecina(1).grande.src : undefined
@@ -89,31 +64,16 @@ export function Visor({
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault()
       mover(e.key === 'ArrowLeft' ? -1 : 1)
-    } else if (e.key === 'Tab') {
-      // El diálogo modal ya deja inerte la página; el ciclo evita además que Tab salga a la barra del navegador.
-      const enfocables = [...e.currentTarget.querySelectorAll<HTMLElement>('button')]
-      const primero = enfocables[0]
-      const ultimo = enfocables.at(-1)
-      const borde = e.shiftKey ? primero : ultimo
-      if (document.activeElement === borde) {
-        e.preventDefault()
-        ;(e.shiftKey ? ultimo : primero)?.focus()
-      }
     }
   }
 
   return (
-    <dialog
-      ref={dialogo}
-      aria-modal="true"
+    <DialogoModal
+      onCerrar={cerrar}
+      focoInicial={botonCerrar}
+      fondo="var(--color-huito)"
       aria-label={c.nombre}
       onKeyDown={alPulsar}
-      onCancel={(e) => {
-        e.preventDefault()
-        cerrar()
-      }}
-      // Si el navegador cierra el diálogo sin preguntar (gesto «Atrás» en Android), el historial se ajusta igual.
-      onClose={cerrar}
       className="sobre-huito fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-huito p-0 text-calido open:flex"
     >
       <div className="flex min-h-16 items-center justify-between gap-4 px-5 pt-[env(safe-area-inset-top)] md:min-h-22 md:px-8 short:min-h-14">
@@ -169,6 +129,6 @@ export function Visor({
       <p role="status" className="sr-only">
         {cambiada ? `${posicion}. ${foto.alt}` : ''}
       </p>
-    </dialog>
+    </DialogoModal>
   )
 }

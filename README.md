@@ -29,6 +29,7 @@ pnpm verify:build     # revisa el HTML generado (lang, title, h1, hreflang…); 
 pnpm test:e2e         # extremo a extremo con Playwright (menú, idioma, 404, intro); requiere build y Chromium
 pnpm preview          # sirve build/client como Netlify (puerto 4173 por defecto)
 pnpm images           # genera los derivados .webp de las imágenes (sharp); ver «Imágenes»
+pnpm audios "<carpeta>"  # audios de las fichas de Proyectos (ffmpeg); ver «Fichas de «Nuestro compromiso»» en docs/ARCHITECTURE.md
 pnpm check            # typecheck + lint + format:check + test + build + verify:build + test:e2e (lo mismo que CI)
 ```
 

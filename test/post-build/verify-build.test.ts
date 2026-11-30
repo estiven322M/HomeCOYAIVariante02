@@ -534,3 +534,29 @@ describe('Nosotros: retratos de la junta', () => {
     for (const caja of cajas) expect(caja.querySelector('img')?.getAttribute('alt')).toBe('')
   })
 })
+
+describe.each(LANGS)('Proyectos: fichas de «Nuestro compromiso» (%s)', (lang) => {
+  const html = readFileSync(fileFor(pathFor('proyectos', lang)), 'utf8')
+  const doc = read(pathFor('proyectos', lang))
+  const refs = dict[lang].proyectos.items[0].compromiso.refs
+
+  it('sin JavaScript: cada tarjeta es un enlace directo a su PDF; ni diálogo ni audio en el HTML', () => {
+    const tarjetas = [...doc.querySelectorAll('main li[data-ficha] > a')]
+    expect(tarjetas.map((a) => a.getAttribute('href'))).toEqual(refs.map((r) => r.ficha.pdf.href))
+    expect(doc.querySelector('main li[data-ficha] button, main dialog, main audio')).toBeNull()
+    expect(html).not.toContain(`<audio`)
+  })
+
+  it('los audios de este idioma se publican', () => {
+    for (const r of refs) {
+      expect(r.ficha.audio.endsWith(`-${lang}.mp3`), r.id).toBe(true)
+      expect(mediaSize(join(BUILD, r.ficha.audio)), r.id).toBeGreaterThan(100_000)
+    }
+  })
+})
+
+it('Proyectos: los ocho audios juntos pesan menos de 4 000 000 bytes', () => {
+  const rutas = LANGS.flatMap((lang) => dict[lang].proyectos.items[0].compromiso.refs.map((r) => r.ficha.audio))
+  expect(new Set(rutas).size).toBe(8)
+  expect(rutas.reduce((suma, ruta) => suma + mediaSize(join(BUILD, ruta)), 0)).toBeLessThan(4_000_000)
+})

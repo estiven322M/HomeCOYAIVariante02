@@ -9,7 +9,7 @@ type Paso = [nombre: string, destino: string | number, opciones?: NavigateOption
 
 const PASOS: Paso[] = [
   ['filtrar', '/galeria/?tema=territorio', { replace: true, state: { enSitio: true } }],
-  ['abrir visor', '/galeria/?tema=territorio', { state: { enSitio: true, visor: 'a' } }],
+  ['abrir visor', '/galeria/?tema=territorio', { state: { enSitio: true, dialogo: 'a' } }],
   ['atrás', -1],
   ['misma página', '/galeria/'],
   ['otra página', '/eventos/'],
