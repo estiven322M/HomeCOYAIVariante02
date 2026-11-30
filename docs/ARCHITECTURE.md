@@ -384,7 +384,8 @@ Los textos están aprobados: no se editan sin visto bueno, y la transcripción e
   Un clic en el fondo también cierra. Sin animaciones.
 - **Documentos externos.** Pestaña nueva con `rel="noopener noreferrer"`; el nombre accesible lo dice. `enEspanol` pone
   el aviso «in Spanish» junto al botón; `pdf.texto` cambia el rótulo (el Decenio en español enlaza una versión resumida,
-  la de FILAC). Sin `fuente` sale solo el PDF. Los enlaces se verifican a mano, **no en CI** (ver known-issues).
+  la de FILAC). Sin `fuente` sale un solo botón: es el caso del Decenio en inglés, que lleva a la página de UNESDOC (con
+  visor del documento completo) como «Read the document», sin «(PDF)». Los enlaces se verifican a mano, **no en CI** (ver known-issues).
 - **Audio.** `<audio controls preload="none">`: no se descarga hasta reproducirlo y se pausa al desmontar la ficha. No
   lleva `<track>`: la alternativa textual es la transcripción. La nota «Voz generada con IA» va siempre bajo el
   reproductor.

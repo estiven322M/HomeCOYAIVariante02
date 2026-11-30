@@ -84,7 +84,7 @@ describe.each(langs)('Proyectos · fichas del compromiso (%s)', (lang, path) => 
       expect(detalles.querySelector('p')?.textContent).toBe(r.ficha.transcripcion)
 
       const enlaces = within(d).getAllByRole('link')
-      const documentos = [r.ficha.pdf, r.ficha.fuente!]
+      const documentos = [r.ficha.pdf, ...(r.ficha.fuente ? [r.ficha.fuente] : [])]
       expect(enlaces.map((a) => a.getAttribute('href'))).toEqual(documentos.map((x) => x.href))
       const rotulos = [r.ficha.pdf.texto ?? c.leerPdf, c.fuente]
       enlaces.forEach((a, i) => {
@@ -94,7 +94,11 @@ describe.each(langs)('Proyectos · fichas del compromiso (%s)', (lang, path) => 
         if (documentos[i]!.enEspanol) expect(a).toHaveAccessibleDescription(c.enEspanol)
         else expect(a).not.toHaveAttribute('aria-describedby')
       })
-      expect(enlaces[0]).toHaveAccessibleName(/PDF/)
+      // Solo el Decenio en inglés no es un PDF directo: un único botón que no promete «(PDF)».
+      const paginaConVisor = lang === 'en' && id === 'decenio-unesco'
+      expect(enlaces).toHaveLength(paginaConVisor ? 1 : 2)
+      if (paginaConVisor) expect(enlaces[0]).toHaveAccessibleName(`Read the document, ${c.nuevaPestana}`)
+      else expect(enlaces[0]).toHaveAccessibleName(/PDF/)
     },
   )
 

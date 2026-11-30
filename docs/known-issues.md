@@ -132,9 +132,7 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
   verificación contra bots: solo se pueden revisar a mano en un navegador. La organización o quien mantenga el sitio
   debería abrirlos de vez en cuando.
 - **UNESDOC no ofrece el documento en español**, así que en español el botón del PDF enlaza la **versión resumida** del
-  Plan de Acción publicada por FILAC (no por UNESCO); la fuente oficial sigue siendo UNESDOC, en inglés. En inglés los
-  dos botones van al mismo enlace de UNESDOC, que es la ficha del catálogo y no un PDF directo, aunque el botón diga
-  «(PDF)».
+  Plan de Acción publicada por FILAC (no por UNESCO); la fuente oficial sigue siendo UNESDOC, en inglés.
 - **PDF del Plan Decenal:** es la edición 52.122 completa del _Diario Oficial_ (unos 5 MB); la Resolución DM 0063 empieza
   en la primera página, junto a otras normas.
 - **Fuente del Plan Decenal:** está en `mng.mincultura.gov.co`; la misma ruta en `www.mincultura.gov.co` daba 404

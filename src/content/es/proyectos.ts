@@ -21,7 +21,7 @@ export type Ficha = {
   /** El guion del audio. */
   transcripcion: string
   /** Documentos externos. `enEspanol`: solo en inglés, para avisar de que el documento está en español. */
-  /** `texto` sustituye el rótulo común del botón (p. ej. si el PDF es una versión resumida). */
+  /** `texto` sustituye el rótulo común del botón (p. ej. versión resumida, o un enlace que no es un PDF directo). */
   pdf: { href: string; enEspanol?: boolean; texto?: string }
   fuente?: { href: string; enEspanol?: boolean }
 }

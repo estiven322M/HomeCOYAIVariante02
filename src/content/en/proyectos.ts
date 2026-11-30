@@ -186,8 +186,8 @@ export const proyectos: { fichas: TextosFichas; items: [Proyecto, ...Proyecto[]]
               audio: '/audio/compromiso/decenio-unesco-en.mp3',
               transcripcion:
                 'The United Nations proclaimed the period from 2022 to 2032 as the International Decade of Indigenous Languages, and asked UNESCO to coordinate it. Its goal is to draw the world\'s attention to the rapid loss of Indigenous languages and to mobilize support to preserve, revitalize and promote them. The Decade is guided by a principle that comes from Indigenous peoples themselves: "nothing for us without us." In other words, communities must be at the center of decisions about their own languages. ÉCOYAI\'s work with the Siona language is part of this global effort: a community in the Putumayo region caring for its words so they remain alive for generations to come.',
-              pdf: { href: 'https://unesdoc.unesco.org/ark:/48223/pf0000379853' },
-              fuente: { href: 'https://unesdoc.unesco.org/ark:/48223/pf0000379853' },
+              // La página de UNESDOC trae un visor con el documento completo: un solo botón, y no es un PDF directo.
+              pdf: { href: 'https://unesdoc.unesco.org/ark:/48223/pf0000379853', texto: 'Read the document' },
             },
           },
         ],
