@@ -20,7 +20,8 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "images": "node scripts/images.mjs",
     "mapa": "node scripts/mapa.mjs && oxfmt src/features/proyectos/mapa-geo.ts",
-    "video": "node scripts/video.mjs"
+    "video": "node scripts/video.mjs",
+    "audios": "node scripts/audios.mjs"
   },
   "dependencies": {
     "isbot": "^5.2.2",

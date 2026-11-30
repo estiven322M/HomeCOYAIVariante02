@@ -19,6 +19,7 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
   '.data': 'text/plain; charset=utf-8',
 }
