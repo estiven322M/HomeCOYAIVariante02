@@ -369,6 +369,31 @@ una zona clara con `Resguardos` + `Compromiso` y `Llamado`. Contenido: `t.proyec
 - **Rótulos** (`mapa-rotulos.ts`, a mano, en unidades del `viewBox`): cada nombre va dentro de su municipio o fuera con
   línea guía. Si se regenera la geometría o cambia un nombre o una fuente, `e2e/mapa.e2e.test.ts` comprueba en el
   navegador que ninguno se salga, se corte, se solape o tape el río, y que cada guía salga de su municipio.
+
+### Fichas de «Nuestro compromiso»
+
+Cada tarjeta es entera un botón que abre su ficha (`FichaDialogo`). Los datos (`compromiso.refs[].ficha`: línea, resumen,
+audio, transcripción y documentos) y los rótulos comunes (`t.proyectos.fichas`) están en `content/{es,en}/proyectos.ts`.
+Los textos están aprobados: no se editan sin visto bueno, y la transcripción es el guion del audio.
+
+- **Sin JavaScript.** El HTML prerenderizado trae cada tarjeta como enlace directo al PDF; el botón aparece tras
+  hidratar (`useHydrated`).
+- **Diálogo.** `shared/ui/DialogoModal` y `shared/hooks/useDialogoEnHistorial`, las mismas piezas que el visor de la
+  Galería: foco atrapado, Esc, foco de vuelta a la tarjeta y «Atrás» del sistema cierra. Desde `sm`, ventana centrada de
+  640 px; antes, hoja inferior casi a pantalla completa con «Cerrar» abajo. «Cerrar» está fuera de lo que se desplaza.
+  Un clic en el fondo también cierra. Sin animaciones.
+- **Documentos externos.** Pestaña nueva con `rel="noopener noreferrer"`; el nombre accesible lo dice. `enEspanol` pone
+  el aviso «in Spanish» junto al botón; `pdf.texto` cambia el rótulo (el Decenio en español enlaza una versión resumida,
+  la de FILAC). Sin `fuente` sale solo el PDF. Los enlaces se verifican a mano, **no en CI** (ver known-issues).
+- **Audio.** `<audio controls preload="none">`: no se descarga hasta reproducirlo y se pausa al desmontar la ficha. No
+  lleva `<track>`: la alternativa textual es la transcripción. La nota «Voz generada con IA» va siempre bajo el
+  reproductor.
+- **Medios** (`public/audio/compromiso/<id>-<es|en>.mp3`, Git LFS, caché de 30 días): `pnpm audios "<carpeta>"`
+  (`scripts/audios.mjs`) los recodifica a MP3 mono de 64 kbps, sin otros cambios; la tabla del script dice qué original
+  es cada uno. **Los originales no se versionan.** Si se reemplaza un audio publicado, conviene cambiarle el nombre.
+- **Pruebas:** `features/proyectos/fichas.test.tsx`, `e2e/compromiso.e2e.test.ts` (con `e2e/fixtures/audio-prueba.mp3`,
+  porque CI no descarga LFS) y `verify:build`.
+
 - **«Zio Bain» sin partirse.** El título del hero usa un espacio de no separación (`NBSP`, exportada por `content/es/proyectos.ts`);
   el `<title>` y la descripción para buscadores van en texto plano.
 - **Imágenes** (`features/proyectos/images.ts`): hero (16:9, `selva`), retrato (893×1600, sin retoque), 3 tarjetas (4:3, `serie`) y fondo del
@@ -521,10 +546,10 @@ y `leerFiltro` entienden lo mismo.
 
 ### Visor
 
-`<dialog>` modal (`components/Visor.tsx`): foco atrapado, Esc, ← →, botones y deslizar; «Foto X de Y», pie (si lo hay) y
+`<dialog>` modal (`components/Visor.tsx`, sobre `shared/ui/DialogoModal`): foco atrapado, Esc, ← →, botones y deslizar; «Foto X de Y», pie (si lo hay) y
 «tema · lugar · año o evento». Recorre en círculo **todas las fotos del filtro**, también las de tandas sin cargar.
 
-- **Historial** (`useVisor`, sin URL por foto): abrir añade una entrada, cambiar de foto la reemplaza y cerrar retrocede,
+- **Historial** (`useVisor`, sobre `shared/hooks/useDialogoEnHistorial`; sin URL por foto): abrir añade una entrada, cambiar de foto la reemplaza y cerrar retrocede,
   así que «Atrás» cierra el visor sin salir de la página. Se atienden `cancel` y `close` porque Android puede cerrar un
   diálogo modal sin tocar el historial.
 - Al cerrar, el foco vuelve a la miniatura **que lo abrió**.
@@ -553,6 +578,7 @@ No hace falta librería de estado global.
 | Carrusel (índice, pausa) | Estado local del carrusel                                    |
 | Filtros de la Galería    | La URL (`?tema`, `?anio`, `?evento`)                         |
 | Visor de la Galería      | El estado de la entrada del historial (`useVisor`)           |
+| Ficha de Proyectos       | El estado de la entrada del historial                        |
 
 ## Estilos
 

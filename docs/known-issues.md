@@ -126,6 +126,24 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
   comprobar que `assets-src/` queda como punteros (el diagnóstico está en el commit revertido,
   `scripts/lfs-diagnostico.mjs`). Que las imágenes lleguen bien no prueba que el filtro se aplicara.
 
+## Proyectos: fichas de «Nuestro compromiso»
+
+- **Los enlaces externos no se prueban en CI** y pueden cambiar. NORMLEX (Convenio 169, en) y UNESDOC (Decenio) piden una
+  verificación contra bots: solo se pueden revisar a mano en un navegador. La organización o quien mantenga el sitio
+  debería abrirlos de vez en cuando.
+- **UNESDOC no ofrece el documento en español**, así que en español el botón del PDF enlaza la **versión resumida** del
+  Plan de Acción publicada por FILAC (no por UNESCO); la fuente oficial sigue siendo UNESDOC, en inglés. En inglés los
+  dos botones van al mismo enlace de UNESDOC, que es la ficha del catálogo y no un PDF directo, aunque el botón diga
+  «(PDF)».
+- **PDF del Plan Decenal:** es la edición 52.122 completa del _Diario Oficial_ (unos 5 MB); la Resolución DM 0063 empieza
+  en la primera página, junto a otras normas.
+- **Fuente del Plan Decenal:** está en `mng.mincultura.gov.co`; la misma ruta en `www.mincultura.gov.co` daba 404
+  (noviembre de 2026).
+- **PDF de Función Pública** (Ley 1381 y Ley 21): el servidor antepone un tabulador y un salto de línea al archivo.
+  Algunos lectores estrictos avisan.
+- **Sin probar en un teléfono real ni en Safari:** el gesto «Atrás» sobre la hoja, y el reproductor nativo (cambia de
+  aspecto según el navegador).
+
 ## Eventos: pendientes
 
 - **Contacto no ofrece todavía un canal para escribir.** «Más información» (de un evento sin enlace propio), «Escríbenos»
