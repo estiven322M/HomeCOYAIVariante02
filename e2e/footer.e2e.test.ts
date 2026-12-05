@@ -105,7 +105,17 @@ describe.each(LANGS)('pie en todas las páginas · %s', (lang) => {
         const footer = document.querySelector('footer')!
         const paisaje = footer.firstElementChild!
         return {
-          hueco: footer.getBoundingClientRect().top - document.querySelector('main')!.getBoundingClientRect().bottom,
+          // Sin huecos de <main> al pie, pasando por la franja de asociados si la hay (su propia prueba la cubre):
+          // cada bloque empieza donde acaba el anterior.
+          huecos: (() => {
+            const bloques: Element[] = [document.querySelector('main')!]
+            for (let el = bloques[0]!.nextElementSibling; el && el !== footer; el = el.nextElementSibling)
+              bloques.push(el)
+            bloques.push(footer)
+            return bloques
+              .slice(1)
+              .map((el, i) => Math.abs(el.getBoundingClientRect().top - bloques[i]!.getBoundingClientRect().bottom))
+          })(),
           oculto: paisaje.getAttribute('aria-hidden'),
           cielo: getComputedStyle(paisaje).backgroundColor,
           texto: footer.innerText,
@@ -115,7 +125,7 @@ describe.each(LANGS)('pie en todas las páginas · %s', (lang) => {
           hrefs: [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href')),
         }
       })
-      expect(Math.abs(pie.hueco), path).toBeLessThan(1)
+      for (const hueco of pie.huecos) expect(hueco, path).toBeLessThan(1)
       expect(pie.oculto, path).toBe('true')
       expect(pie.cielo, path).toBe(TIERRA_SUAVE)
       expect(pie.nav, path).toEqual(NAV_KEYS.map((key) => pathFor(key, lang)))
