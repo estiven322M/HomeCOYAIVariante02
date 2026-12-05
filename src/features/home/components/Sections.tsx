@@ -7,7 +7,7 @@ import { PatternZone } from '@/shared/ui/PatternZone'
 import { TextoCorrido } from '@/shared/ui/TextoCorrido'
 import { Reveal } from '@/shared/ui/Reveal'
 import { useScrollY } from '@/shared/hooks/useScrollY'
-import { prefersReducedMotion } from '@/shared/lib/reduced-motion'
+import { alCambiarPausa, prefersReducedMotion } from '@/shared/lib/reduced-motion'
 import { useLang, useNav, usePathFor } from '@/shared/i18n'
 
 function Parallax({ children, speed = 0.04 }: { children: ReactNode; speed?: number }) {
@@ -40,13 +40,15 @@ function ImageSlider({ label }: { label: string }) {
   const [missing, setMissing] = useState<Set<string>>(new Set())
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
-  // Con prefers-reduced-motion el avance automático arranca detenido. Se decide en el cliente, antes de pintar
+  // Con movimiento reducido (del sistema o «Pausar animaciones») el avance automático arranca detenido. Se decide en el cliente, antes de pintar
   // (no durante el render: el prerender no tiene matchMedia y el HTML debe coincidir al hidratar).
   const [userPaused, setUserPaused] = useState(false)
   useLayoutEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- decisión solo de cliente tras hidratar
     if (prefersReducedMotion()) setUserPaused(true)
   }, [])
+  // Activado con la página abierta: se detiene en el momento.
+  useEffect(() => alCambiarPausa((pausado) => pausado && setUserPaused(true)), [])
   // El carrusel solo avanza y precarga cuando está cerca de la pantalla; así el autoplay no avanza fuera de
   // vista sobre imágenes que aún no se descargaron (las diapositivas 2–9 son de carga diferida).
   const rootRef = useRef<HTMLDivElement>(null)

@@ -4,6 +4,16 @@
 /* Pantallas bajas (un teléfono en horizontal): `short:` */
 @custom-variant short (@media (max-height: 500px));
 
+/* `motion-reduce:` vale también con «Pausar animaciones» del panel de accesibilidad (data-a11y-pausa en <html>). */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-a11y-pausa] *) {
+    @slot;
+  }
+}
+
 /* La documentación no es fuente de clases: evita que Tailwind la escanee. */
 @source not "../../../docs";
 @source not "../../../README.md";
@@ -759,4 +769,24 @@ html:is([data-a11y-texto], [data-a11y-interlineado], [data-a11y-interletrado], [
       grid-area: 2 / 1;
     }
   }
+}
+
+/* Pausar animaciones = movimiento reducido (además del de su sistema). Lo que el sitio hace con
+   `prefers-reduced-motion: reduce` vale también con el atributo; el JavaScript lo lee en shared/lib/reduced-motion.
+   Además se acortan a nada las demás animaciones y transiciones (siguen disparando sus eventos de fin). */
+html[data-a11y-pausa] {
+  scroll-behavior: auto;
+}
+html[data-a11y-pausa] .reveal {
+  opacity: 1;
+  transform: none;
+}
+html[data-a11y-pausa] :is(.drift, .bob, .kenburns) {
+  animation: none;
+}
+html[data-a11y-pausa] :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
 }

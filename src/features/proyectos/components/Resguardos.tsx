@@ -7,6 +7,7 @@ import { MapaPutumayo } from '@/features/proyectos/components/MapaPutumayo'
 import { conteo } from '@/features/proyectos/conteo'
 import { Diamond } from '@/shared/ui/Diamond'
 import { Disclosure, PlusMinus } from '@/shared/ui/Disclosure'
+import { prefersReducedMotion } from '@/shared/lib/reduced-motion'
 import { SubTitle } from '@/shared/ui/SubTitle'
 
 type Textos = Proyecto['resguardos']
@@ -29,11 +30,10 @@ export function Resguardos({ slug, data }: { slug: string; data: Textos }) {
   const elegirEnMapa = (id: Presencia['municipio'], medio: 'cursor' | 'clic') => {
     flushSync(() => setAbierto(id))
     if (medio !== 'clic') return
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     document
       .getElementById(`municipio-${id}-panel`)
       ?.closest('li')
-      ?.scrollIntoView?.({ block: 'nearest', behavior: quieto ? 'instant' : 'smooth' })
+      ?.scrollIntoView?.({ block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
   }
   return (
     <section className="px-6 py-24">

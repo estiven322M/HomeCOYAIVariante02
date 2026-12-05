@@ -4,7 +4,8 @@ import { LEAVE_MS, MAX_MS, REVEAL_MS, SEEN_KEY } from './intro-context'
 
 /**
  * Script mínimo y bloqueante para el <head>. Se ejecuta ANTES del primer pintado y marca
- * <html data-intro="active"> solo si el visitante es nuevo en la sesión, no pidió movimiento reducido ni ahorro
+ * <html data-intro="active"> solo si el visitante es nuevo en la sesión, no pidió movimiento reducido (en su sistema
+ * o con «Pausar animaciones», que el script del panel marca justo antes en <html>) ni ahorro
  * de datos y su conexión no es lenta (la misma decisión que toma IntroProvider después de hidratar).
  *
  * Por qué existe: el HTML prerenderizado debe verse completo y usable sin JavaScript (sin `inert` ni
@@ -22,4 +23,4 @@ import { LEAVE_MS, MAX_MS, REVEAL_MS, SEEN_KEY } from './intro-context'
  */
 const HOME_PATHS = JSON.stringify([ROUTES.home.es, ROUTES.home.en])
 
-export const INTRO_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(SEEN_KEY)},p=location.pathname;if(p.slice(-1)!=='/')p+='/';if(${HOME_PATHS}.indexOf(p)<0){sessionStorage.setItem(k,'1');return}if(sessionStorage.getItem(k)==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&(c.saveData||${JSON.stringify(SLOW_CONNECTION_TYPES)}.indexOf(c.effectiveType)>=0))return;window.__introT0=performance.now();d.setAttribute('data-intro','active');setTimeout(function(){if(window.__introReady)return;sessionStorage.setItem(k,'1');d.setAttribute('data-intro','leaving');setTimeout(function(){if(window.__introReady)return;d.setAttribute('data-intro','reveal');setTimeout(function(){if(!window.__introReady)d.setAttribute('data-intro','done')},${REVEAL_MS})},${LEAVE_MS})},${MAX_MS})}catch(e){}})()`
+export const INTRO_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,k=${JSON.stringify(SEEN_KEY)},p=location.pathname;if(p.slice(-1)!=='/')p+='/';if(${HOME_PATHS}.indexOf(p)<0){sessionStorage.setItem(k,'1');return}if(sessionStorage.getItem(k)==='1'||d.hasAttribute('data-a11y-pausa')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&(c.saveData||${JSON.stringify(SLOW_CONNECTION_TYPES)}.indexOf(c.effectiveType)>=0))return;window.__introT0=performance.now();d.setAttribute('data-intro','active');setTimeout(function(){if(window.__introReady)return;sessionStorage.setItem(k,'1');d.setAttribute('data-intro','leaving');setTimeout(function(){if(window.__introReady)return;d.setAttribute('data-intro','reveal');setTimeout(function(){if(!window.__introReady)d.setAttribute('data-intro','done')},${REVEAL_MS})},${LEAVE_MS})},${MAX_MS})}catch(e){}})()`
