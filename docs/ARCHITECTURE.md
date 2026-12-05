@@ -244,7 +244,9 @@ pie del panel.
 **Con todo en «Normal» el sitio es idéntico al de antes del panel** (salvo la pestaña): cada opción es un atributo
 `data-a11y-*` en `<html>` y todos sus estilos cuelgan de él. Se comprueba píxel a píxel con
 `node scripts/capture-a11y.mjs` (`--label antes` en `main`, `--label despues --ocultar-boton` en la rama y
-`--comparar antes despues`).
+`--comparar antes despues`, a 320, 390, 768 y 1440 px). Los cambios aprobados de «Normal» se declaran en
+`DIFERENCIAS_ESPERADAS` del script, con su zona y su motivo, y se informan aparte; hoy, uno: a 320 px el logotipo del
+encabezado mide 28 px de alto (32 antes), porque se montaba 4 px sobre el selector de idioma.
 
 - **Datos** (`shared/a11y/preferencias.ts`): el modelo, la validación de lo guardado (lo desconocido se descarta), el
   JSON de `localStorage["ecoyai-a11y"]` (solo lo que difiere de «Normal»; con todo en «Normal» se borra la clave) y la

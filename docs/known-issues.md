@@ -201,11 +201,8 @@ Cada punto indica la fase en la que conviene resolverlo (según el plan de 6 fas
 - **Texto vertical del hero de Inicio fuera de la pantalla.** «Territorio · Identidad · Saberes · Lengua · Tecnología»
   (desde `xl`) queda entero a la derecha de la ventana (a 1440 px empieza en x ≈ 1659) y el `overflow-hidden` del hero lo
   recorta: nadie lo ve. Detectado al revisar los héroes para el panel de accesibilidad; no se tocó para no cambiar el
-  sitio en «Normal». La comprobación de héroes del e2e ignora lo que está entero fuera de la ventana. Decidir si se
-  recoloca o se quita.
-- **Encabezado a 320 px: el logotipo y el selector de idioma se solapan 4 px** (en «Normal»; con las opciones de texto
-  del panel ya no, ver «Panel de accesibilidad» en ARCHITECTURE). Por eso la comprobación de héroes no revisa el
-  encabezado en «Normal».
+  sitio en «Normal». La comprobación de héroes del e2e ignora lo que está entero fuera de la ventana. Se resuelve en el
+  rediseño de Inicio (decisión del panel de accesibilidad).
 
 ## Accesibilidad detectada por axe (no corregida en la Fase 3)
 
