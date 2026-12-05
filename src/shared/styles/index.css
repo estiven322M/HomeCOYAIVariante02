@@ -790,3 +790,26 @@ html[data-a11y-pausa] :is(*, ::before, ::after) {
   transition-duration: 0.01ms !important;
   transition-delay: 0s !important;
 }
+
+/* Encabezado con texto ampliado: el menú y el selector de idioma crecen y, en pantallas estrechas, el logotipo centrado
+   (en posición absoluta) se montaría sobre ellos. Por debajo de md pasa al flujo, centrado en el espacio que queda
+   entre los dos, y se encoge si no cabe. */
+@media (max-width: 47.99rem) {
+  html:is([data-a11y-texto], [data-a11y-interlineado], [data-a11y-interletrado], [data-a11y-negrita]) {
+    & header:has(#header-logo) {
+      column-gap: 0.75rem;
+    }
+    & a:has(> #header-logo) {
+      position: static;
+      translate: none;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin-inline: auto;
+    }
+    & #header-logo {
+      max-width: 100%;
+      height: auto;
+      max-height: 2rem;
+    }
+  }
+}
