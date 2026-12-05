@@ -234,6 +234,62 @@ que la separa del cielo del paisaje.
   e2e/asociados.e2e.test.ts`, el carrusel (flechas con teclado, puntos, tabulador, deslizamiento táctil, «reducir
   movimiento», sin avance automático, axe). Con la variable, `vitest.e2e.config.ts` lee los datos de la demo.
 
+## Panel de accesibilidad
+
+Panel propio (sin scripts de terceros) con: tamaño del texto (Normal · Grande · Muy grande), interlineado e interletrado
+(Normal · Amplio), texto en negrita, alto contraste, saturación (Normal · Baja), resaltar enlaces y títulos, guía de
+lectura y pausar animaciones, más «Restablecer configuración». El número de ajustes activos se ve en la pestaña y en el
+pie del panel.
+
+**Con todo en «Normal» el sitio es idéntico al de antes del panel** (salvo la pestaña): cada opción es un atributo
+`data-a11y-*` en `<html>` y todos sus estilos cuelgan de él. Se comprueba píxel a píxel con
+`node scripts/capture-a11y.mjs` (`--label antes` en `main`, `--label despues --ocultar-boton` en la rama y
+`--comparar antes despues`).
+
+- **Datos** (`shared/a11y/preferencias.ts`): el modelo, la validación de lo guardado (lo desconocido se descarta), el
+  JSON de `localStorage["ecoyai-a11y"]` (solo lo que difiere de «Normal»; con todo en «Normal» se borra la clave) y la
+  traducción a atributos. Solo `localStorage`, siempre con try/catch: sin almacenamiento, las preferencias duran lo que
+  la página.
+- **Antes de pintar** (`shared/a11y/boot-script.ts`): script de `<head>`, antes del del intro, que pone los atributos y,
+  con «Texto en negrita», el `<link>` de Inter 700 y Fraunces 600 (nadie más los descarga). Repite la lógica de
+  `atributos()` en ES5; `preferencias.test.ts` comprueba que den lo mismo. `<html>` lleva `suppressHydrationWarning`.
+- **Estado** (`shared/a11y/store.ts`, `useAccesibilidad`): en el servidor y al hidratar vale «Normal»; después, lo
+  guardado. Sigue en vivo `prefers-contrast`, el tipo de puntero y los cambios de otras pestañas.
+- **Panel** (`app/layout/PanelAccesibilidad.tsx`): pestaña fija en el borde derecho, abajo (16 px en móvil, 24 desde md;
+  `scroll-padding-bottom` en `<html>` para que no tape el foco). Existe solo tras hidratar. Desde md es un `<dialog>` NO
+  modal a la derecha (la página sigue visible y usable); en móvil, una hoja modal (`DialogoModal`). En los dos: foco al
+  título, Esc cierra, el foco vuelve a la pestaña y «Atrás» del sistema cierra (`useDialogoEnHistorial`). Grupos
+  `radiogroup` (flechas) e interruptores `switch`; objetivos ≥ 44 px; las palabras del panel no se parten y los grupos
+  pasan a dos líneas si no caben.
+
+Cómo actúa cada opción (`shared/styles/index.css`, «Panel de accesibilidad»; fuera de las capas, para ganar a las
+utilidades solo cuando la opción está activa):
+
+- **Tamaño**: `font-size` de `<html>` al 115 % y 130 % (respeta el tamaño del navegador). Todo está en rem salvo los
+  rótulos del mapa, que son unidades del SVG y crecen con él.
+- **Interlineado** (1,8; 1,3 en títulos; 2 em entre párrafos) e **interletrado** (0,12 em y 0,16 em entre palabras; los
+  antetítulos con más espaciado lo conservan): valores de WCAG 1.4.12.
+- **Texto ampliado** (tamaño, interlineado, interletrado o negrita): el texto se guiona y una palabra que no cabe se
+  parte, así ninguna tarjeta ensancha la página; el hero de Inicio deja de tener alto fijo y sus marcas (Explora,
+  Reproducir, Putumayo · Colombia) pasan a una rejilla; bajo md, el logotipo del encabezado pasa al flujo.
+- **Negrita**: 700 (600 en Fraunces). **Resaltar enlaces y títulos**: subrayado y contornos con el color del propio
+  texto; no cambian ningún tamaño.
+- **Saturación baja**: `filter` solo en `<main>`, la franja de asociados, el pie y los diálogos modales de la página
+  (nunca en `<html>` ni `<body>`: rompería la cabecera fija).
+- **Alto contraste**: redefine los tokens de color en `<html>` (Tailwind los usa como `var(--color-…)`, también con
+  opacidad); el texto y los bordes con opacidad pasan a color pleno y los velos sobre fotos se refuerzan. Se activa solo
+  con `prefers-contrast: more` salvo que el visitante lo apague en el panel (esa elección se guarda).
+- **Pausar animaciones** = movimiento reducido: `prefersReducedMotion()` (`shared/lib/reduced-motion.ts`) lee también
+  `data-a11y-pausa`, la variante `motion-reduce:` y los bloques de CSS valen también con el atributo, y el script del
+  intro no lo muestra. Videos de Inicio y Eventos sin reproducción automática; si se activa con uno en marcha,
+  `alCambiarPausa` lo detiene, igual que el avance automático del carrusel de Inicio.
+- **Guía de lectura** (`app/layout/GuiaLectura.tsx`): banda decorativa que sigue al puntero. Solo con ratón o lápiz
+  (`(hover: hover) and (pointer: fine)`): en táctil no se ofrece ni cuenta, aunque se haya guardado en otro dispositivo.
+
+Pruebas: `shared/a11y/preferencias.test.ts`, `PanelAccesibilidad.test.tsx`, `GuiaLectura.test.tsx`,
+`reduced-motion.test.ts` e `e2e/accesibilidad.e2e.test.ts` (el panel; cada opción y todas a la vez en todas las páginas,
+sin desborde horizontal y con axe; los héroes y el encabezado sin contenido bajo el encabezado, cortado ni solapado).
+
 ## Cómo añadir una página
 
 Ejemplo real: la página **Contacto** (`/contacto/` · `/en/contact/`).
