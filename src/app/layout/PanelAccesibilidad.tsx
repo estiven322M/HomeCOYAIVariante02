@@ -225,14 +225,14 @@ function Opciones({ a, movil, onCerrar }: { a: Textos; movil: boolean; onCerrar:
               valor={prefs.interletrado ? 'si' : 'no'}
               onCambiar={(v) => cambiar({ interletrado: v === 'si' })}
             />
-            <Tarjeta
-              icono={ICONOS.negrita}
-              nombre={a.negrita}
-              activo={prefs.negrita}
-              estado={estado(prefs.negrita)}
-              onCambiar={si('negrita')}
-            />
           </div>
+          <Tarjeta
+            icono={ICONOS.negrita}
+            nombre={a.negrita}
+            activo={prefs.negrita}
+            estado={estado(prefs.negrita)}
+            onCambiar={si('negrita')}
+          />
         </Seccion>
 
         <Seccion titulo={a.secciones.color}>
