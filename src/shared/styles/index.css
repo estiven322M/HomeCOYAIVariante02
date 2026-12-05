@@ -595,3 +595,98 @@ html[data-filtro-pendiente] footer {
   outline: 2px solid var(--turquesa);
   outline-offset: 3px;
 }
+
+/* ---- Panel de accesibilidad (shared/a11y, app/layout/PanelAccesibilidad) ----
+   Cada opción cuelga de un atributo data-a11y-* de <html> que pone el script de <head> antes de pintar; sin
+   atributos (todo en «Normal») nada de esto se aplica. Va fuera de las capas a propósito: así gana a las utilidades
+   (interlineado, interletrado y peso de cada componente) solo cuando la opción está activa. */
+
+/* La pestaña del panel ocupa la esquina inferior derecha: un control enfocado nunca queda debajo (WCAG 2.4.11). */
+html {
+  scroll-padding-bottom: 5.5rem;
+}
+
+/* Tamaño del texto: escala de la raíz en %, así respeta el tamaño que el visitante tenga en su navegador. Todo el
+   sitio está en rem (los rótulos del mapa son unidades del SVG y crecen con el mapa). */
+html[data-a11y-texto='grande'] {
+  font-size: 115%;
+}
+html[data-a11y-texto='muy-grande'] {
+  font-size: 130%;
+}
+
+/* Interlineado amplio (WCAG 1.4.12): 1,8 en el texto y 1,3 en títulos y textos grandes; 2 em entre párrafos. */
+html[data-a11y-interlineado] :where(body *:not(svg, svg *)) {
+  line-height: 1.8;
+}
+html[data-a11y-interlineado]
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    :is(h1, h2, h3, h4, h5, h6) *,
+    [class*='text-display'],
+    [class*='text-title'],
+    [class*='text-subtitle'],
+    [class*='text-statement'],
+    [class*='text-list-title'],
+    [class*='text-quote']
+  ) {
+  line-height: 1.3;
+}
+html[data-a11y-interlineado] :where(p:has(+ p)) {
+  margin-block-end: 2em;
+}
+
+/* Interletrado amplio (WCAG 1.4.12): 0,12 em entre letras y 0,16 em entre palabras. Los antetítulos que ya tienen
+   más (0,15–0,4 em) lo conservan, y sus hijos también. */
+html[data-a11y-interletrado] body {
+  word-spacing: 0.16em;
+}
+html[data-a11y-interletrado]
+  :where(body *:not(svg, svg *)):not(
+    :where([class*='tracking-[0.12'], [class*='tracking-[0.15'], [class*='tracking-[0.2'], [class*='tracking-[0.25']),
+    :where([class*='tracking-[0.3'], [class*='tracking-[0.35'], [class*='tracking-[0.4']),
+    :where([class*='tracking-[0.15'], [class*='tracking-[0.2'], [class*='tracking-[0.25'], [class*='tracking-[0.3']) *,
+    :where([class*='tracking-[0.35'], [class*='tracking-[0.4'], [class*='tracking-[0.12']) *
+  ) {
+  letter-spacing: 0.12em;
+}
+
+/* Texto en negrita: Inter 700 y Fraunces 600, pesos reales que solo se descargan con esta opción (los añade el
+   script de <head> o el panel). */
+html[data-a11y-negrita] :where(body *:not(svg *)) {
+  font-weight: 700;
+}
+html[data-a11y-negrita] :where(.font-serif, .font-serif *, svg .font-serif) {
+  font-weight: 600;
+}
+
+/* Resaltar enlaces y títulos: subrayado y contornos, que no ocupan espacio (ningún tamaño cambia). El color es el del
+   propio texto, que ya contrasta con su fondo en cualquier sección (clara u oscura). */
+html[data-a11y-enlaces] a[href] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+/* El foco se distingue del resaltado: más grueso y separado. */
+html[data-a11y-enlaces] a[href]:focus-visible {
+  outline-width: 4px;
+  outline-offset: 5px;
+}
+html[data-a11y-titulos] :is(h1, h2, h3, h4, h5, h6) {
+  outline: 2px dashed currentColor;
+  outline-offset: 4px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Saturación baja: solo el contenido (página, franja de asociados y pie) y los diálogos de la página, que se pintan en
+   la capa superior y no heredan el filtro. Nunca <html> ni <body>: el filtro rompería la cabecera fija. */
+html[data-a11y-saturacion] :is(#contenido, #contenido ~ *, dialog:modal:not([data-a11y-panel])) {
+  filter: saturate(0.2);
+}
