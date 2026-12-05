@@ -61,6 +61,18 @@ describe('intro: solo si la sesión empieza en la portada', () => {
     },
   )
 
+  it('«Pausar animaciones» del panel: ni el script ni IntroProvider lo muestran', () => {
+    document.documentElement.setAttribute('data-a11y-pausa', '')
+    try {
+      runBoot('/')
+      expect(document.documentElement.hasAttribute('data-intro')).toBe(false)
+      mount('/')
+      expect(document.documentElement.dataset.intro).not.toBe('active')
+    } finally {
+      document.documentElement.removeAttribute('data-a11y-pausa')
+    }
+  })
+
   it('script de <head>: entrar por otra página y luego ir a la portada no lo muestra', () => {
     runBoot('/nosotros/')
     runBoot('/')

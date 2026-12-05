@@ -16,7 +16,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # main ya tardaba ~9 min; las e2e del panel de accesibilidad (cada opción en las 22 páginas y los héroes a 5
+    # anchos) suman varios minutos más, y las e2e corren en serie (fileParallelism: false).
+    timeout-minutes: 20
     env:
       HUSKY: '0' # no instalar hooks de git en CI
       # Construye con los formularios encendidos (como las previsualizaciones) para verificar el formulario de Netlify

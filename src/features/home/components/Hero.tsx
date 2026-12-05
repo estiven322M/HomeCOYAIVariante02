@@ -29,7 +29,7 @@ export function Hero() {
     <section
       id="inicio"
       aria-label={h.aria}
-      className="hero-scope relative -mb-px h-[100svh] min-h-[600px] overflow-hidden bg-selva"
+      className="hero-scope hero-inicio relative -mb-px h-[100svh] min-h-[600px] overflow-hidden bg-selva"
     >
       {/* Video layer: recedes gradually as the story begins */}
       <div className="absolute inset-0" style={{ transform: `scale(${1 + p * 0.06})`, opacity: 1 - p * 0.55 }}>
@@ -65,7 +65,7 @@ export function Hero() {
 
       {/* Editorial content */}
       <div
-        className="relative z-10 flex h-full flex-col justify-end px-6 pb-[17rem] lg:px-16 lg:pb-56"
+        className="hero-inicio-texto relative z-10 flex h-full flex-col justify-end px-6 pb-[17rem] lg:px-16 lg:pb-56"
         style={{ transform: `translateY(${p * -40}px)`, opacity: 1 - p * 1.2 }}
       >
         <div className="max-w-2xl lg:max-w-xl xl:max-w-2xl">
@@ -89,23 +89,24 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Context markers */}
+      {/* Marcas de contexto. Con texto ampliado en el panel de accesibilidad (hero-inicio-* en index.css) el hero crece
+          con su contenido y estas marcas pasan a una rejilla bajo los botones: nunca bajo el encabezado ni solapadas. */}
       <div
-        className="intro-item hero-meta absolute bottom-[150px] right-6 z-10 hidden text-right text-[10px] uppercase leading-5 tracking-[0.3em] md:block lg:right-16"
+        className="intro-item hero-meta hero-inicio-lugar absolute bottom-[150px] right-6 z-10 hidden text-right text-[0.625rem] uppercase leading-5 tracking-[0.3em] md:block lg:right-16"
         style={item(6)}
       >
         <p>Putumayo</p>
         <p>Colombia</p>
       </div>
       <p
-        className="intro-item text-calido/45 absolute right-6 top-1/2 z-10 hidden origin-right -translate-y-1/2 translate-x-[calc(50%-6px)] rotate-90 text-[10px] uppercase tracking-[0.4em] xl:block"
+        className="intro-item text-calido/45 absolute right-6 top-1/2 z-10 hidden origin-right -translate-y-1/2 translate-x-[calc(50%-6px)] rotate-90 text-[0.625rem] uppercase tracking-[0.4em] xl:block"
         style={item(6)}
       >
         {h.keywords}
       </p>
       <a
         href="#origen"
-        className="intro-item hero-meta hero-link absolute bottom-[140px] left-1/2 z-10 flex min-h-14 min-w-14 -translate-x-1/2 flex-col items-center justify-center gap-1 px-3 text-[10px] uppercase tracking-[0.35em]"
+        className="intro-item hero-meta hero-link hero-inicio-explora absolute bottom-[140px] left-1/2 z-10 flex min-h-14 min-w-14 -translate-x-1/2 flex-col items-center justify-center gap-1 px-3 text-[0.625rem] uppercase tracking-[0.35em]"
         style={item(5)}
       >
         {h.explore}{' '}
@@ -117,7 +118,7 @@ export function Hero() {
       <VideoToggle
         video={video}
         labels={t.common.video}
-        className="intro-item absolute bottom-[206px] right-6 z-10 lg:right-16"
+        className="intro-item hero-inicio-video absolute bottom-[206px] right-6 z-10 lg:right-16"
         style={item(6)}
       />
     </section>

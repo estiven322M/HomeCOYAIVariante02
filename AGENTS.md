@@ -17,6 +17,7 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
 - `pnpm audios "<carpeta>"` — audios de las fichas de Proyectos; sus originales no se versionan (ver «Fichas de «Nuestro compromiso»» en ARCHITECTURE).
 - `FOOTER_DEMO=1 pnpm build` (o `=parcial`) = pie con contacto y redes ficticios, solo local (ver «Pie global» en ARCHITECTURE).
 - `ASOCIADOS_DEMO=1 pnpm build` = franja de asociados con 6 (carrusel), solo local; su e2e: `ASOCIADOS_DEMO=1 pnpm test:e2e e2e/asociados.e2e.test.ts` (ver «Franja de asociados» en ARCHITECTURE).
+- `node scripts/capture-a11y.mjs --label <x>` / `--comparar <a> <b>` — capturas de página completa del panel de accesibilidad (con todo en «Normal», idénticas a `main`; ver «Panel de accesibilidad» en ARCHITECTURE).
 - `pnpm mapa` — regenera la geometría del mapa del Putumayo desde `assets-src/mapa/` (ver «Página Proyectos» en ARCHITECTURE).
 - `pnpm images` — genera los derivados `.webp` (sharp) a partir de `assets-src/` o `public/`; ver README.
 - `pnpm images galeria "<carpeta>"` — derivados de la Galería; sus originales no se versionan (ver «Página Galería» en ARCHITECTURE). `GALERIA_DEMO=1 pnpm build` = demo con ejemplos, solo local.
@@ -53,6 +54,10 @@ Layer rules are enforced by ESLint (`no-restricted-imports`): use the `@` alias 
 - **The static HTML must work without JavaScript**: no `inert`/`aria-hidden` on page content.
 - **UI-only navigations** (URL filters, photo viewer) pass `state: { enSitio: true }`, `preventScrollReset` and no hash (see `shared/lib/navegacion.ts`): otherwise focus jumps to the `h1` or the page scrolls to the anchor.
 - **Never read `location.search` during the first render** (the prerendered HTML does not know it): gate it with `useHydrated`.
+- **Accessibility panel:** every option is a `data-a11y-*` attribute on `<html>` set before paint by
+  `shared/a11y/boot-script.ts`; with everything at «Normal» there is none and the site must look exactly as without the
+  panel. Use `prefersReducedMotion()` (it also honours «Pausar animaciones»), never `matchMedia('(prefers-reduced-motion…')`
+  directly. See «Panel de accesibilidad» in `docs/ARCHITECTURE.md`.
 - Page metadata comes from `content/{es,en}/meta.ts` through `DocumentHead`; it is not in `index.html` (there is none).
 
 ## Styling

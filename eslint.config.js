@@ -53,6 +53,7 @@ export default tseslint.config(
       'scripts/capture.mjs',
       'scripts/capture-footer.mjs',
       'scripts/capture-asociados.mjs',
+      'scripts/capture-a11y.mjs',
       'scripts/measure-intro.mjs',
     ],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

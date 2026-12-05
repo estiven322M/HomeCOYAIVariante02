@@ -4,6 +4,16 @@
 /* Pantallas bajas (un teléfono en horizontal): `short:` */
 @custom-variant short (@media (max-height: 500px));
 
+/* `motion-reduce:` vale también con «Pausar animaciones» del panel de accesibilidad (data-a11y-pausa en <html>). */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-a11y-pausa] *) {
+    @slot;
+  }
+}
+
 /* La documentación no es fuente de clases: evita que Tailwind la escanee. */
 @source not "../../../docs";
 @source not "../../../README.md";
@@ -594,4 +604,283 @@ html[data-filtro-pendiente] footer {
 .intro-root :focus-visible {
   outline: 2px solid var(--turquesa);
   outline-offset: 3px;
+}
+
+/* ---- Panel de accesibilidad (shared/a11y, app/layout/PanelAccesibilidad) ----
+   Cada opción cuelga de un atributo data-a11y-* de <html> que pone el script de <head> antes de pintar; sin
+   atributos (todo en «Normal») nada de esto se aplica. Va fuera de las capas a propósito: así gana a las utilidades
+   (interlineado, interletrado y peso de cada componente) solo cuando la opción está activa. */
+
+/* La pestaña del panel ocupa la esquina inferior derecha (su alto más su separación del borde): lo que se enfoca o se
+   desplaza hasta verse nunca queda debajo (WCAG 2.4.11). */
+html {
+  scroll-padding-bottom: 4.5rem;
+  @media (min-width: 48rem) {
+    scroll-padding-bottom: 5.5rem;
+  }
+}
+
+/* Tamaño del texto: escala de la raíz en %, así respeta el tamaño que el visitante tenga en su navegador. Todo el
+   sitio está en rem (los rótulos del mapa son unidades del SVG y crecen con el mapa). */
+html[data-a11y-texto='grande'] {
+  font-size: 115%;
+}
+html[data-a11y-texto='muy-grande'] {
+  font-size: 130%;
+}
+
+/* Con letra más grande, más espaciada o más gruesa una palabra larga («Acompañamiento») puede no caber en la línea y
+   ensanchar su tarjeta más allá de la pantalla: se guiona (según el lang de la página) y, si aun así no cabe, se parte.
+   `anywhere` (no `break-word`) para que también cuente en el ancho mínimo de las celdas de rejilla y flex. */
+html:is([data-a11y-texto], [data-a11y-interletrado], [data-a11y-negrita]) body {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* Lo que hoy no se parte («2022–2032») sí puede partirse cuando ya no cabe. */
+html:is([data-a11y-texto], [data-a11y-interletrado], [data-a11y-negrita]) body .whitespace-nowrap {
+  white-space: normal;
+}
+
+/* Interlineado amplio (WCAG 1.4.12): 1,8 en el texto y 1,3 en títulos y textos grandes; 2 em entre párrafos. */
+html[data-a11y-interlineado] :where(body *:not(svg, svg *)) {
+  line-height: 1.8;
+}
+html[data-a11y-interlineado]
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    :is(h1, h2, h3, h4, h5, h6) *,
+    [class*='text-display'],
+    [class*='text-title'],
+    [class*='text-subtitle'],
+    [class*='text-statement'],
+    [class*='text-list-title'],
+    [class*='text-quote']
+  ) {
+  line-height: 1.3;
+}
+html[data-a11y-interlineado] :where(p:has(+ p)) {
+  margin-block-end: 2em;
+}
+
+/* Interletrado amplio (WCAG 1.4.12): 0,12 em entre letras y 0,16 em entre palabras. Los antetítulos que ya tienen
+   más (0,15–0,4 em) lo conservan, y sus hijos también. */
+html[data-a11y-interletrado] body {
+  word-spacing: 0.16em;
+}
+html[data-a11y-interletrado]
+  :where(body *:not(svg, svg *)):not(
+    :where([class*='tracking-[0.12'], [class*='tracking-[0.15'], [class*='tracking-[0.2'], [class*='tracking-[0.25']),
+    :where([class*='tracking-[0.3'], [class*='tracking-[0.35'], [class*='tracking-[0.4']),
+    :where([class*='tracking-[0.15'], [class*='tracking-[0.2'], [class*='tracking-[0.25'], [class*='tracking-[0.3']) *,
+    :where([class*='tracking-[0.35'], [class*='tracking-[0.4'], [class*='tracking-[0.12']) *
+  ) {
+  letter-spacing: 0.12em;
+}
+
+/* Texto en negrita: Inter 700 y Fraunces 600, pesos reales que solo se descargan con esta opción (los añade el
+   script de <head> o el panel). */
+html[data-a11y-negrita] :where(body *:not(svg *)) {
+  font-weight: 700;
+}
+html[data-a11y-negrita] :where(.font-serif, .font-serif *, svg .font-serif) {
+  font-weight: 600;
+}
+
+/* Resaltar enlaces y títulos: subrayado y contornos, que no ocupan espacio (ningún tamaño cambia). El color es el del
+   propio texto, que ya contrasta con su fondo en cualquier sección (clara u oscura). */
+html[data-a11y-enlaces] a[href] {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+/* El foco se distingue del resaltado: más grueso y separado. */
+html[data-a11y-enlaces] a[href]:focus-visible {
+  outline-width: 4px;
+  outline-offset: 5px;
+}
+html[data-a11y-titulos] :is(h1, h2, h3, h4, h5, h6) {
+  outline: 2px dashed currentColor;
+  outline-offset: 4px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Saturación baja: solo el contenido (página, franja de asociados y pie) y los diálogos de la página, que se pintan en
+   la capa superior y no heredan el filtro. Nunca <html> ni <body>: el filtro rompería la cabecera fija. */
+html[data-a11y-saturacion] :is(#contenido, #contenido ~ *, dialog:modal:not([data-a11y-panel])) {
+  filter: saturate(0.2);
+}
+
+/* Hero de Inicio con texto ampliado (tamaño, interlineado, interletrado o negrita): deja de tener alto fijo y crece
+   con su contenido, que empieza siempre bajo el encabezado. Las marcas (Explora, Reproducir, Putumayo · Colombia)
+   dejan sus posiciones fijas en px y pasan a una rejilla bajo los botones, con la misma disposición: Explora al
+   centro; el video y el lugar a la derecha, uno sobre otro. Así no se solapan con ninguna combinación. */
+html:is([data-a11y-texto], [data-a11y-interlineado], [data-a11y-interletrado], [data-a11y-negrita]) {
+  & .hero-inicio {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: 1fr auto auto;
+    column-gap: 1rem;
+    row-gap: 1rem;
+    height: auto;
+    min-height: max(100svh, 600px);
+    padding: 0 1.5rem 7rem;
+  }
+  & .hero-inicio-texto {
+    grid-column: 1 / -1;
+    height: auto;
+    padding: calc(var(--header-h) + 2rem) 0 2rem;
+  }
+  & :is(.hero-inicio-explora, .hero-inicio-video, .hero-inicio-lugar) {
+    position: static;
+    translate: none;
+    transform: none;
+  }
+  & .hero-inicio-explora {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+  & .hero-inicio-video {
+    grid-area: 2 / 3;
+    justify-self: end;
+    align-self: start;
+  }
+  & .hero-inicio-lugar {
+    grid-area: 3 / 3;
+    justify-self: end;
+  }
+  @media (min-width: 64rem) {
+    & .hero-inicio {
+      padding-inline: 4rem;
+    }
+  }
+  /* Estrecho (aquí aún no se ve el lugar): una columna, el video a la derecha y Explora centrado debajo. */
+  @media (max-width: 47.99rem) {
+    & .hero-inicio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .hero-inicio-explora {
+      grid-area: 3 / 1;
+      justify-self: center;
+    }
+    & .hero-inicio-video {
+      grid-area: 2 / 1;
+    }
+  }
+}
+
+/* Pausar animaciones = movimiento reducido (además del de su sistema). Lo que el sitio hace con
+   `prefers-reduced-motion: reduce` vale también con el atributo; el JavaScript lo lee en shared/lib/reduced-motion.
+   Además se acortan a nada las demás animaciones y transiciones (siguen disparando sus eventos de fin). */
+html[data-a11y-pausa] {
+  scroll-behavior: auto;
+}
+html[data-a11y-pausa] .reveal {
+  opacity: 1;
+  transform: none;
+}
+html[data-a11y-pausa] :is(.drift, .bob, .kenburns) {
+  animation: none;
+}
+html[data-a11y-pausa] :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+/* Encabezado con texto ampliado: el menú y el selector de idioma crecen y, en pantallas estrechas, el logotipo centrado
+   (en posición absoluta) se montaría sobre ellos. Por debajo de md pasa al flujo, centrado en el espacio que queda
+   entre los dos, y se encoge si no cabe. */
+@media (max-width: 47.99rem) {
+  html:is([data-a11y-texto], [data-a11y-interlineado], [data-a11y-interletrado], [data-a11y-negrita]) {
+    & header:has(#header-logo) {
+      column-gap: 0.75rem;
+    }
+    & a:has(> #header-logo) {
+      position: static;
+      translate: none;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin-inline: auto;
+    }
+    & #header-logo {
+      max-width: 100%;
+      height: auto;
+      max-height: 2rem;
+    }
+  }
+}
+
+/* Alto contraste: los colores del sitio con más contraste (valores de la maqueta del panel). Tailwind usa los tokens
+   como var(--color-…), también con opacidad (color-mix), así que redefinirlos aquí llega a todos los componentes.
+   Se activa con el panel o, si el visitante no lo apagó, con `prefers-contrast: more` (lo decide el script de <head>).
+   Objetivo: AAA (7:1) en el texto corrido y AA en lo demás; lo comprueba axe en todas las páginas. */
+html[data-a11y-contraste] {
+  --color-arena: #fffdf8;
+  --color-arena-clara: #fffdf8;
+  --color-tierra-suave: #e9e2d4;
+  --color-huito: #0b0f19; /* sobre #fffdf8: 19:1 */
+  --color-chagra: #24401a; /* crema encima: 11:1 */
+  --color-verde-hoja: #24401a;
+  --color-chagra-oscura: #0f1d09;
+  --color-rio: #1f3a57;
+  --color-rio-oscuro: #1f3a57;
+  --color-achiote: #7a2712; /* sobre #fffdf8: 10:1 */
+  --color-terracota: #7a2712;
+  --color-ocre: #f5c04a; /* sobre #0b0f19: 11:1 */
+  --color-noche: #0b0f19;
+  --niebla: #ffffff;
+  --tinta: #0b0f19;
+  --color-patron: #3b2f1e;
+}
+/* Texto con opacidad (`text-huito/80`, `text-calido/70`…): a color pleno. Solo la clase base (empieza la lista o va
+   tras un espacio), no las variantes (`hover:`), que aplican otro color en otro estado. */
+html[data-a11y-contraste]
+  :is(
+    [class^='text-huito/'],
+    [class*=' text-huito/'],
+    [class^='text-carbon/'],
+    [class*=' text-carbon/'],
+    [class^='text-selva/'],
+    [class*=' text-selva/']
+  ) {
+  color: var(--color-huito);
+}
+html[data-a11y-contraste]
+  :is(
+    [class^='text-calido/'],
+    [class*=' text-calido/'],
+    [class^='text-arena-clara/'],
+    [class*=' text-arena-clara/'],
+    [class^='text-crema/'],
+    [class*=' text-crema/'],
+    [class^='text-arena/'],
+    [class*=' text-arena/']
+  ) {
+  color: var(--color-arena-clara);
+}
+/* Bordes y separadores tenues: también a color pleno (el grosor no cambia). */
+html[data-a11y-contraste]
+  :is([class^='border-huito/'], [class*=' border-huito/'], [class*=' border-carbon/'], [class*=' border-selva/']) {
+  border-color: var(--color-huito);
+}
+html[data-a11y-contraste]
+  :is(
+    [class^='border-calido/'],
+    [class*=' border-calido/'],
+    [class*=' border-arena-clara/'],
+    [class*=' border-crema/']
+  ) {
+  border-color: var(--color-arena-clara);
+}
+/* Velos sobre fotos y videos: más opacos, para que el texto encima no dependa de la imagen. */
+html[data-a11y-contraste] :is([class*=' from-selva/'], [class*=' from-huito/'], [class*=' from-noche/']) {
+  --tw-gradient-from: color-mix(in srgb, var(--color-huito) 90%, transparent);
 }

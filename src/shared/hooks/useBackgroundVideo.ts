@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { saveDataOrSlow } from '@/shared/lib/network'
-import { prefersReducedMotion } from '@/shared/lib/reduced-motion'
+import { alCambiarPausa, prefersReducedMotion } from '@/shared/lib/reduced-motion'
 
 /**
  * Estado de un video de fondo (shared/ui/BackgroundVideo) y de su botón (shared/ui/VideoToggle).
@@ -8,7 +8,8 @@ import { prefersReducedMotion } from '@/shared/lib/reduced-motion'
  * En el servidor y en el primer render no hay video: solo el póster. Tras hidratar, el video se carga y se reproduce
  * solo, salvo con movimiento reducido, ahorro de datos o conexión lenta; entonces no se descarga hasta que el visitante
  * pulsa «Reproducir». `playing` sale de los eventos del propio video, así que refleja también un `play()` rechazado o
- * una pausa decidida por el navegador.
+ * una pausa decidida por el navegador. «Pausar animaciones» del panel de accesibilidad cuenta como movimiento reducido
+ * y, si se activa con el video en marcha, lo pausa en el momento.
  */
 export function useBackgroundVideo() {
   const ref = useRef<HTMLVideoElement>(null)
@@ -22,6 +23,8 @@ export function useBackgroundVideo() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoad(!prefersReducedMotion() && !saveDataOrSlow())
   }, [])
+
+  useEffect(() => alCambiarPausa((pausado) => pausado && ref.current?.pause()), [])
 
   // Con las fuentes ya en el DOM se pide la reproducción. Si el navegador la rechaza, queda el botón «Reproducir».
   useEffect(() => {

@@ -7,7 +7,7 @@ import { PatternZone } from '@/shared/ui/PatternZone'
 import { TextoCorrido } from '@/shared/ui/TextoCorrido'
 import { Reveal } from '@/shared/ui/Reveal'
 import { useScrollY } from '@/shared/hooks/useScrollY'
-import { prefersReducedMotion } from '@/shared/lib/reduced-motion'
+import { alCambiarPausa, prefersReducedMotion } from '@/shared/lib/reduced-motion'
 import { useLang, useNav, usePathFor } from '@/shared/i18n'
 
 function Parallax({ children, speed = 0.04 }: { children: ReactNode; speed?: number }) {
@@ -40,13 +40,15 @@ function ImageSlider({ label }: { label: string }) {
   const [missing, setMissing] = useState<Set<string>>(new Set())
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
-  // Con prefers-reduced-motion el avance automático arranca detenido. Se decide en el cliente, antes de pintar
+  // Con movimiento reducido (del sistema o «Pausar animaciones») el avance automático arranca detenido. Se decide en el cliente, antes de pintar
   // (no durante el render: el prerender no tiene matchMedia y el HTML debe coincidir al hidratar).
   const [userPaused, setUserPaused] = useState(false)
   useLayoutEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- decisión solo de cliente tras hidratar
     if (prefersReducedMotion()) setUserPaused(true)
   }, [])
+  // Activado con la página abierta: se detiene en el momento.
+  useEffect(() => alCambiarPausa((pausado) => pausado && setUserPaused(true)), [])
   // El carrusel solo avanza y precarga cuando está cerca de la pantalla; así el autoplay no avanza fuera de
   // vista sobre imágenes que aún no se descargaron (las diapositivas 2–9 son de carga diferida).
   const rootRef = useRef<HTMLDivElement>(null)
@@ -180,7 +182,7 @@ export function QueEs() {
         <Reveal className="lg:col-span-5">
           <Eyebrow>{q.eyebrow}</Eyebrow>
           <h2 className="mt-6 font-serif text-5xl font-light leading-[1.05] lg:text-6xl">{q.title}</h2>
-          <div className="mt-10 space-y-5 text-[17px] leading-relaxed text-carbon/80">
+          <div className="mt-10 space-y-5 text-[1.0625rem] leading-relaxed text-carbon/80">
             <p className="font-serif text-2xl italic leading-snug text-bosque">{q.p1}</p>
             <TextoCorrido>{q.p2}</TextoCorrido>
           </div>
@@ -213,7 +215,9 @@ export function Proyecto() {
           <h2 className="mt-6 font-serif text-5xl font-light leading-[1.05] lg:text-7xl">
             {p.title} <em className="italic text-arena">{p.titleEm}</em>
           </h2>
-          <TextoCorrido className="mt-8 max-w-lg text-[17px] leading-relaxed text-calido/80">{p.text}</TextoCorrido>
+          <TextoCorrido className="mt-8 max-w-lg text-[1.0625rem] leading-relaxed text-calido/80">
+            {p.text}
+          </TextoCorrido>
           <div className="mt-10">
             <Button href={pathFor('proyectos')}>{p.cta}</Button>
           </div>
@@ -288,7 +292,7 @@ export function Colaborar({ asPage = false }: { asPage?: boolean }) {
         <Title className="mt-8 font-serif text-5xl font-light leading-[1.05] lg:text-7xl">
           {c.title} <em className="italic text-arena">{c.titleEm}</em>
         </Title>
-        <p className="mx-auto mt-8 max-w-xl text-center text-[17px] leading-relaxed text-calido/80">{c.text}</p>
+        <p className="mx-auto mt-8 max-w-xl text-center text-[1.0625rem] leading-relaxed text-calido/80">{c.text}</p>
         {!asPage && (
           <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
             <Button href={pathFor('colaborar')}>{c.donate}</Button>

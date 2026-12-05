@@ -121,9 +121,14 @@ describe.each(LANGS)('vinculación mapa y lista · %s', (lang) => {
     await page.touchscreen.tap(x, y)
     await expect.poll(() => abiertos(page)).toEqual(['puerto-leguizamo'])
     expect(await destacados(page)).toEqual(['puerto-leguizamo'])
-    // Lo mínimo: el borde inferior del panel queda en el borde inferior de la pantalla.
-    await expect.poll(abajo).toBeLessThanOrEqual(1)
-    expect(await abajo()).toBeGreaterThanOrEqual(-2)
+    // Lo mínimo: el borde inferior del panel queda en el borde inferior de la pantalla, menos el margen que deja libre la
+    // pestaña de accesibilidad (scroll-padding-bottom de <html>).
+    const margen = await page.evaluate(() =>
+      Math.round(parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)),
+    )
+    expect(margen).toBe(72)
+    await expect.poll(abajo).toBeLessThanOrEqual(1 - margen)
+    expect(await abajo()).toBeGreaterThanOrEqual(-2 - margen)
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(antes)
     await page.context().close()
   })

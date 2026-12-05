@@ -6,8 +6,9 @@ import AxeBuilder from '@axe-core/playwright'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { dict } from '@/content'
+import { AXE_PAGES, esConocida } from './axe-conocidas'
 import { PRESENCIA } from '@/content/territorio'
-import { LANGS, NAV_KEYS, NOT_FOUND, ROUTES, pathFor, type RouteKey } from '@/shared/i18n/routes'
+import { LANGS, NAV_KEYS, NOT_FOUND, pathFor, type RouteKey } from '@/shared/i18n/routes'
 
 const PORT = 4199
 const BASE = `http://localhost:${PORT}`
@@ -888,25 +889,6 @@ describe('patrón lateral', () => {
 // Accesibilidad automática (axe-core): todas las páginas en es y en, a 1280 y 390 px, con el intro ya visto y movimiento
 // reducido (las animaciones de aparición no dejan texto a medias). Reglas WCAG 2.0/2.1 A y AA, incluido el contraste.
 //
-// La lista KNOWN recoge infracciones que YA existían en otras páginas, el encabezado y el pie y que no se corrigen en la
-// Fase 3 (están en docs/known-issues.md, «Accesibilidad detectada por axe»). Cualquier otra infracción hace fallar la
-// prueba, y Nosotros no tiene ninguna propia. Al corregir una, quítala de aquí.
-type Known = { rule: string; page?: RouteKey | 'notFound'; html?: RegExp }
-const KNOWN: Known[] = [
-  // Selector de idioma del encabezado (aria-label sin el texto visible). El del pie no lleva aria-label: no queda exento.
-  { rule: 'label-content-name-mismatch', html: /^(?=.*aria-label=)(?=.*hreflang=)/ },
-  { rule: 'color-contrast', page: 'home', html: /text-carbon\/60|text-\[11px\]/ }, // eyebrow y descripciones de «Explora»
-  { rule: 'list', page: 'home' }, // la lista de «Explora» contiene <div> (Reveal) entre <ul> y <li>
-  { rule: 'listitem', page: 'home' },
-]
-
-const AXE_PAGES = [
-  ...(Object.keys(ROUTES) as RouteKey[]).flatMap((key) =>
-    LANGS.map((lang) => ({ key: key as RouteKey | 'notFound', lang, path: pathFor(key, lang) })),
-  ),
-  ...LANGS.map((lang) => ({ key: 'notFound' as const, lang, path: lang === 'es' ? '/no-existe/' : '/en/no-existe/' })),
-]
-
 describe('accesibilidad (axe, WCAG A/AA)', () => {
   it.each([1280, 390])(
     'ninguna página tiene infracciones nuevas a %i px',
@@ -922,10 +904,7 @@ describe('accesibilidad (axe, WCAG A/AA)', () => {
           .analyze()
         for (const v of violations)
           for (const node of v.nodes) {
-            const known = KNOWN.some(
-              (k) => k.rule === v.id && (!k.page || k.page === key) && (!k.html || k.html.test(node.html)),
-            )
-            if (!known) failures.push(`${lang} ${path} · ${v.id}: ${node.target.join(' ')}`)
+            if (!esConocida(v.id, key, node.html)) failures.push(`${lang} ${path} · ${v.id}: ${node.target.join(' ')}`)
           }
         await page.close()
       }

@@ -22,7 +22,7 @@ export function MediaPlaceholder({
             'repeating-radial-gradient(circle at 20% 30%, transparent 0 18px, rgba(255,255,255,.06) 19px 20px)',
         }}
       />
-      <span className="absolute bottom-4 left-4 right-4 text-[10px] uppercase tracking-[0.25em] text-calido/70">
+      <span className="absolute bottom-4 left-4 right-4 text-[0.625rem] uppercase tracking-[0.25em] text-calido/70">
         [{label}]
       </span>
     </div>

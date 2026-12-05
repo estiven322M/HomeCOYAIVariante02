@@ -2,8 +2,10 @@ import type { ReactNode } from 'react'
 import { useLang } from '@/shared/i18n'
 import { useIntro } from '@/shared/intro/intro-context'
 import { Asociados } from './Asociados'
+import { PanelAccesibilidad } from './PanelAccesibilidad'
 import { Footer } from './Footer'
 import { FocusOnNavigate } from './FocusOnNavigate'
+import { GuiaLectura } from './GuiaLectura'
 import { Intro } from './Intro'
 import { SideNav } from './SideNav'
 
@@ -23,6 +25,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
           {t.common.skip}
         </a>
         <SideNav />
+        <PanelAccesibilidad />
+        <GuiaLectura />
         <FocusOnNavigate />
         {/* tabIndex -1: el destino del salto y del foco programático. Una sola <main> por página. */}
         <main id="contenido" tabIndex={-1} className="outline-none">

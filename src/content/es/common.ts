@@ -31,6 +31,41 @@ export const common = {
     rights: 'Todos los derechos reservados.',
   },
   /**
+   * Panel de accesibilidad (shared/a11y y app/layout/PanelAccesibilidad). `{n}` es el número de ajustes activos.
+   * El nombre del botón cerrado empieza por su texto visible para el control por voz (aquí solo hay icono).
+   */
+  a11y: {
+    abrir: 'Accesibilidad',
+    abrirConAjustes: 'Accesibilidad, {n} ajustes activos',
+    abrirConUnAjuste: 'Accesibilidad, 1 ajuste activo',
+    titulo: 'Accesibilidad',
+    subtitulo: 'Ajusta la página a tu manera',
+    cerrar: 'Cerrar',
+    cerrarAria: 'Cerrar el panel de accesibilidad',
+    secciones: { texto: 'Texto', color: 'Color', lectura: 'Lectura y movimiento' },
+    tamano: 'Tamaño del texto',
+    tamanos: { normal: 'Normal', grande: 'Grande', 'muy-grande': 'Muy grande' },
+    interlineado: 'Interlineado',
+    interletrado: 'Interletrado',
+    normal: 'Normal',
+    amplio: 'Amplio',
+    saturacion: 'Saturación',
+    baja: 'Baja',
+    negrita: 'Texto en negrita',
+    contraste: 'Alto contraste',
+    contrasteSistema: 'Según tu sistema',
+    enlaces: 'Resaltar enlaces',
+    titulos: 'Resaltar títulos',
+    guia: 'Guía de lectura',
+    pausa: 'Pausar animaciones',
+    activado: 'Activado',
+    desactivado: 'Desactivado',
+    ninguno: 'Sin ajustes activos.',
+    uno: '1 ajuste activo.',
+    varios: '{n} ajustes activos.',
+    restablecer: 'Restablecer configuración',
+  },
+  /**
    * Franja de asociados sobre el pie (datos en content/asociados.ts). El nombre accesible de cada enlace es
    * «<nombre>: <visit>, <newTab>» (sin aria-label: incluye el texto visible). `{n}` y `{total}` se sustituyen por números.
    */
