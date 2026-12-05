@@ -702,3 +702,61 @@ html[data-a11y-titulos] :is(h1, h2, h3, h4, h5, h6) {
 html[data-a11y-saturacion] :is(#contenido, #contenido ~ *, dialog:modal:not([data-a11y-panel])) {
   filter: saturate(0.2);
 }
+
+/* Hero de Inicio con texto ampliado (tamaño, interlineado, interletrado o negrita): deja de tener alto fijo y crece
+   con su contenido, que empieza siempre bajo el encabezado. Las marcas (Explora, Reproducir, Putumayo · Colombia)
+   dejan sus posiciones fijas en px y pasan a una rejilla bajo los botones, con la misma disposición: Explora al
+   centro; el video y el lugar a la derecha, uno sobre otro. Así no se solapan con ninguna combinación. */
+html:is([data-a11y-texto], [data-a11y-interlineado], [data-a11y-interletrado], [data-a11y-negrita]) {
+  & .hero-inicio {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: 1fr auto auto;
+    column-gap: 1rem;
+    row-gap: 1rem;
+    height: auto;
+    min-height: max(100svh, 600px);
+    padding: 0 1.5rem 7rem;
+  }
+  & .hero-inicio-texto {
+    grid-column: 1 / -1;
+    height: auto;
+    padding: calc(var(--header-h) + 2rem) 0 2rem;
+  }
+  & :is(.hero-inicio-explora, .hero-inicio-video, .hero-inicio-lugar) {
+    position: static;
+    translate: none;
+    transform: none;
+  }
+  & .hero-inicio-explora {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+  & .hero-inicio-video {
+    grid-area: 2 / 3;
+    justify-self: end;
+    align-self: start;
+  }
+  & .hero-inicio-lugar {
+    grid-area: 3 / 3;
+    justify-self: end;
+  }
+  @media (min-width: 64rem) {
+    & .hero-inicio {
+      padding-inline: 4rem;
+    }
+  }
+  /* Estrecho (aquí aún no se ve el lugar): una columna, el video a la derecha y Explora centrado debajo. */
+  @media (max-width: 47.99rem) {
+    & .hero-inicio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .hero-inicio-explora {
+      grid-area: 3 / 1;
+      justify-self: center;
+    }
+    & .hero-inicio-video {
+      grid-area: 2 / 1;
+    }
+  }
+}
