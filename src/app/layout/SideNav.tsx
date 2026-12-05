@@ -71,7 +71,8 @@ export function SideNav() {
               src="/branding/ecoyai_titulo_claro.svg"
               alt="ÉCOYAI"
               onError={() => setTitleFailed(true)}
-              className="h-8 w-auto sm:h-10"
+              // Por debajo de 360 px, 28 px de alto: a 32 se montaba 4 px sobre el selector de idioma (a 320 px).
+              className="h-7 w-auto min-[22.5rem]:h-8 sm:h-10"
             />
           </Link>
         )}
