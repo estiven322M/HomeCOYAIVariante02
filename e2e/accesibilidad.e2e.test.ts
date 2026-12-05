@@ -55,6 +55,22 @@ async function contexto(
   return ctx
 }
 
+/**
+ * Recorre las páginas de 4 en 4, en pestañas simultáneas del mismo contexto: en serie, las ~900 cargas de los barridos
+ * de opciones y de héroes no cabían en el tiempo del job de CI. El resultado se ordena: no depende de quién acaba antes.
+ */
+const SIMULTANEAS = 4
+async function enParalelo<T>(items: readonly T[], revisar: (item: T) => Promise<string[]>): Promise<string[]> {
+  const cola = [...items]
+  const fallos: string[] = []
+  await Promise.all(
+    Array.from({ length: SIMULTANEAS }, async () => {
+      for (let item = cola.shift(); item !== undefined; item = cola.shift()) fallos.push(...(await revisar(item)))
+    }),
+  )
+  return fallos.sort()
+}
+
 const atributosDeHtml = (page: Page) =>
   page.evaluate(
     (nombres) =>
@@ -227,22 +243,23 @@ describe.each(OPCIONES)('opción «%s» en todas las páginas', (_, prefs) => {
     'a %i px: sin desborde horizontal y axe sin infracciones nuevas',
     async (width) => {
       const ctx = await contexto(width, prefs)
-      const fallos: string[] = []
-      for (const { key, lang, path } of AXE_PAGES) {
+      const fallos = await enParalelo(AXE_PAGES, async ({ key, lang, path }) => {
+        const propios: string[] = []
         const page = await ctx.newPage()
         await page.goto(BASE + path, { waitUntil: 'load' })
         await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
         const desborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-        if (desborde > 0) fallos.push(`${path} · desborde horizontal de ${desborde}px`)
+        if (desborde > 0) propios.push(`${path} · desborde horizontal de ${desborde}px`)
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze()
         for (const v of violations)
           for (const node of v.nodes) {
-            if (!esConocida(v.id, key, node.html)) fallos.push(`${lang} ${path} · ${v.id}: ${node.target.join(' ')}`)
+            if (!esConocida(v.id, key, node.html)) propios.push(`${lang} ${path} · ${v.id}: ${node.target.join(' ')}`)
           }
         await page.close()
-      }
+        return propios
+      })
       await ctx.close()
       expect(fallos).toEqual([])
     },
@@ -345,15 +362,15 @@ describe.each([
     'a %i px: nada bajo el encabezado, nada cortado y sin solapes',
     async (width) => {
       const ctx = await contexto(width, prefs)
-      const fallos: string[] = []
-      for (const path of HEROES) {
+      const fallos = await enParalelo(HEROES, async (path) => {
         const page = await ctx.newPage()
         await page.goto(BASE + path, { waitUntil: 'load' })
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(300)
-        for (const p of await page.evaluate(revisarHero)) fallos.push(`${path} · ${p}`)
+        const propios = (await page.evaluate(revisarHero)).map((p) => `${path} · ${p}`)
         await page.close()
-      }
+        return propios
+      })
       await ctx.close()
       expect(fallos).toEqual([])
     },
