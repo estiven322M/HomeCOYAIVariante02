@@ -615,6 +615,18 @@ html[data-a11y-texto='muy-grande'] {
   font-size: 130%;
 }
 
+/* Con letra más grande, más espaciada o más gruesa una palabra larga («Acompañamiento») puede no caber en la línea y
+   ensanchar su tarjeta más allá de la pantalla: se guiona (según el lang de la página) y, si aun así no cabe, se parte.
+   `anywhere` (no `break-word`) para que también cuente en el ancho mínimo de las celdas de rejilla y flex. */
+html:is([data-a11y-texto], [data-a11y-interletrado], [data-a11y-negrita]) body {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+/* Lo que hoy no se parte («2022–2032») sí puede partirse cuando ya no cabe. */
+html:is([data-a11y-texto], [data-a11y-interletrado], [data-a11y-negrita]) body .whitespace-nowrap {
+  white-space: normal;
+}
+
 /* Interlineado amplio (WCAG 1.4.12): 1,8 en el texto y 1,3 en títulos y textos grandes; 2 em entre párrafos. */
 html[data-a11y-interlineado] :where(body *:not(svg, svg *)) {
   line-height: 1.8;
