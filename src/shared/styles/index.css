@@ -813,3 +813,70 @@ html[data-a11y-pausa] :is(*, ::before, ::after) {
     }
   }
 }
+
+/* Alto contraste: los colores del sitio con más contraste (valores de la maqueta del panel). Tailwind usa los tokens
+   como var(--color-…), también con opacidad (color-mix), así que redefinirlos aquí llega a todos los componentes.
+   Se activa con el panel o, si el visitante no lo apagó, con `prefers-contrast: more` (lo decide el script de <head>).
+   Objetivo: AAA (7:1) en el texto corrido y AA en lo demás; lo comprueba axe en todas las páginas. */
+html[data-a11y-contraste] {
+  --color-arena: #fffdf8;
+  --color-arena-clara: #fffdf8;
+  --color-tierra-suave: #e9e2d4;
+  --color-huito: #0b0f19; /* sobre #fffdf8: 19:1 */
+  --color-chagra: #24401a; /* crema encima: 11:1 */
+  --color-verde-hoja: #24401a;
+  --color-chagra-oscura: #0f1d09;
+  --color-rio: #1f3a57;
+  --color-rio-oscuro: #1f3a57;
+  --color-achiote: #7a2712; /* sobre #fffdf8: 10:1 */
+  --color-terracota: #7a2712;
+  --color-ocre: #f5c04a; /* sobre #0b0f19: 11:1 */
+  --color-noche: #0b0f19;
+  --niebla: #ffffff;
+  --tinta: #0b0f19;
+  --color-patron: #3b2f1e;
+}
+/* Texto con opacidad (`text-huito/80`, `text-calido/70`…): a color pleno. Solo la clase base (empieza la lista o va
+   tras un espacio), no las variantes (`hover:`), que aplican otro color en otro estado. */
+html[data-a11y-contraste]
+  :is(
+    [class^='text-huito/'],
+    [class*=' text-huito/'],
+    [class^='text-carbon/'],
+    [class*=' text-carbon/'],
+    [class^='text-selva/'],
+    [class*=' text-selva/']
+  ) {
+  color: var(--color-huito);
+}
+html[data-a11y-contraste]
+  :is(
+    [class^='text-calido/'],
+    [class*=' text-calido/'],
+    [class^='text-arena-clara/'],
+    [class*=' text-arena-clara/'],
+    [class^='text-crema/'],
+    [class*=' text-crema/'],
+    [class^='text-arena/'],
+    [class*=' text-arena/']
+  ) {
+  color: var(--color-arena-clara);
+}
+/* Bordes y separadores tenues: también a color pleno (el grosor no cambia). */
+html[data-a11y-contraste]
+  :is([class^='border-huito/'], [class*=' border-huito/'], [class*=' border-carbon/'], [class*=' border-selva/']) {
+  border-color: var(--color-huito);
+}
+html[data-a11y-contraste]
+  :is(
+    [class^='border-calido/'],
+    [class*=' border-calido/'],
+    [class*=' border-arena-clara/'],
+    [class*=' border-crema/']
+  ) {
+  border-color: var(--color-arena-clara);
+}
+/* Velos sobre fotos y videos: más opacos, para que el texto encima no dependa de la imagen. */
+html[data-a11y-contraste] :is([class*=' from-selva/'], [class*=' from-huito/'], [class*=' from-noche/']) {
+  --tw-gradient-from: color-mix(in srgb, var(--color-huito) 90%, transparent);
+}
