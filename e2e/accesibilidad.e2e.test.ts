@@ -130,6 +130,12 @@ describe.each(LANGS)('panel · %s', (lang) => {
           if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)
             p.push(`texto cortado: ${b.textContent}`)
         }
+        // El título no se parte: una sola línea.
+        const titulo = d.querySelector('h2')!
+        const rango = document.createRange()
+        rango.selectNodeContents(titulo)
+        const lineas = new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size
+        if (lineas !== 1) p.push(`el título ocupa ${lineas} líneas`)
         return p
       })
       expect(problemas).toEqual([])
@@ -234,5 +240,107 @@ describe.each(OPCIONES)('opción «%s» en todas las páginas', (_, prefs) => {
       expect(fallos).toEqual([])
     },
     300_000,
+  )
+})
+
+/**
+ * Revisión de un hero (la primera <section> de <main>) con la página arriba del todo: ningún texto ni control queda
+ * bajo el encabezado fijo o fuera del hero, y ninguno se solapa con otro. De los textos se mide el texto mismo (las
+ * cajas de línea), no el bloque, que puede ser más ancho; un elemento dentro de otro no cuenta como solape.
+ */
+function revisarHero(): string[] {
+  const hero = document.querySelector('main section')
+  const encabezado = document.querySelector('body header')
+  if (!hero || !encabezado) return ['sin hero o sin encabezado']
+  const bajoEncabezado = encabezado.getBoundingClientRect().bottom
+  const caja = hero.getBoundingClientRect()
+  const nombre = (el: Element) => `${el.tagName.toLowerCase()} «${(el.textContent ?? '').trim().slice(0, 28)}»`
+  const visible = (el: Element) => {
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e)
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false
+    }
+    const r = el.getBoundingClientRect()
+    return r.width > 2 && r.height > 2
+  }
+  type Pieza = { el: Element; rects: DOMRect[] }
+  const piezas: Pieza[] = []
+  for (const el of hero.querySelectorAll('a, button, h1, h2, p, span, em, li')) {
+    if (!visible(el)) continue
+    const control = el.closest('a, button')
+    if (control && control !== el) continue // lo mide el control entero
+    if (el.matches('a, button')) {
+      piezas.push({ el, rects: [el.getBoundingClientRect()] })
+      continue
+    }
+    const rects: DOMRect[] = []
+    for (const nodo of el.childNodes) {
+      if (nodo.nodeType !== Node.TEXT_NODE || !nodo.textContent?.trim()) continue
+      const rango = document.createRange()
+      rango.selectNodeContents(nodo)
+      rects.push(...[...rango.getClientRects()].filter((r) => r.width > 1 && r.height > 1))
+    }
+    if (rects.length) piezas.push({ el, rects })
+  }
+  const problemas: string[] = []
+  for (const { el, rects } of piezas) {
+    for (const r of rects) {
+      // Entero fuera de la ventana no se ve (el texto vertical del hero de Inicio; ver docs/known-issues.md).
+      if (r.left >= innerWidth || r.right <= 0) continue
+      if (r.top < bajoEncabezado - 0.5) problemas.push(`bajo el encabezado: ${nombre(el)}`)
+      if (r.top < caja.top - 0.5 || r.bottom > caja.bottom + 0.5 || r.left < -0.5 || r.right > innerWidth + 0.5)
+        problemas.push(`cortado: ${nombre(el)}`)
+    }
+  }
+  const tocan = (a: DOMRect, b: DOMRect) =>
+    a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+  const enVentana = (p: Pieza) => p.rects.some((r) => r.left < innerWidth && r.right > 0)
+  for (const [i, a] of piezas.filter(enVentana).entries())
+    for (const b of piezas.filter(enVentana).slice(i + 1)) {
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue
+      if (a.rects.some((ra) => b.rects.some((rb) => tocan(ra, rb))))
+        problemas.push(`solape: ${nombre(a.el)} ⟂ ${nombre(b.el)}`)
+    }
+  return [...new Set(problemas)]
+}
+
+const TODAS: Partial<Preferencias> = {
+  texto: 'muy-grande',
+  interlineado: true,
+  interletrado: true,
+  negrita: true,
+  enlaces: true,
+  titulos: true,
+  saturacion: true,
+}
+const HEROES = (['home', 'nosotros', 'proyectos', 'salud', 'eventos'] as const).flatMap((key) =>
+  LANGS.map((lang) => pathFor(key, lang)),
+)
+
+describe.each([
+  ['normal', {}],
+  ['texto grande', { texto: 'grande' }],
+  ['texto muy grande', { texto: 'muy-grande' }],
+  ['espaciado', { interlineado: true, interletrado: true }],
+  ['negrita', { negrita: true }],
+  ['todas', TODAS],
+] as const)('héroes con «%s»', (_, prefs) => {
+  it.each([320, 390, 768, 1024, 1440])(
+    'a %i px: nada bajo el encabezado, nada cortado y sin solapes',
+    async (width) => {
+      const ctx = await contexto(width, prefs)
+      const fallos: string[] = []
+      for (const path of HEROES) {
+        const page = await ctx.newPage()
+        await page.goto(BASE + path, { waitUntil: 'load' })
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(300)
+        for (const p of await page.evaluate(revisarHero)) fallos.push(`${path} · ${p}`)
+        await page.close()
+      }
+      await ctx.close()
+      expect(fallos).toEqual([])
+    },
+    120_000,
   )
 })
