@@ -2,6 +2,7 @@
 // pintar y cada opción en todas las páginas (sin desborde horizontal y axe sin infracciones nuevas).
 // Uso: pnpm run build && pnpm run test:e2e e2e/accesibilidad.e2e.test.ts
 import { spawn, type ChildProcess } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -200,6 +201,9 @@ const OPCIONES: [string, Partial<Preferencias>][] = [
   ['enlaces', { enlaces: true }],
   ['títulos', { titulos: true }],
   ['saturación baja', { saturacion: true }],
+  ['alto contraste', { contraste: true }],
+  ['pausar animaciones', { pausa: true }],
+  ['guía de lectura', { guia: true }],
   [
     'todas',
     {
@@ -207,9 +211,12 @@ const OPCIONES: [string, Partial<Preferencias>][] = [
       interlineado: true,
       interletrado: true,
       negrita: true,
+      contraste: true,
+      saturacion: true,
       enlaces: true,
       titulos: true,
-      saturacion: true,
+      guia: true,
+      pausa: true,
     },
   ],
 ]
@@ -248,7 +255,7 @@ describe.each(OPCIONES)('opción «%s» en todas las páginas', (_, prefs) => {
  * bajo el encabezado fijo o fuera del hero, y ninguno se solapa con otro. De los textos se mide el texto mismo (las
  * cajas de línea), no el bloque, que puede ser más ancho; un elemento dentro de otro no cuenta como solape.
  */
-function revisarHero(): string[] {
+function revisarHero(conEncabezado: boolean): string[] {
   const hero = document.querySelector('main section')
   const encabezado = document.querySelector('body header')
   if (!hero || !encabezado) return ['sin hero o sin encabezado']
@@ -301,6 +308,14 @@ function revisarHero(): string[] {
       if (a.rects.some((ra) => b.rects.some((rb) => tocan(ra, rb))))
         problemas.push(`solape: ${nombre(a.el)} ⟂ ${nombre(b.el)}`)
     }
+  // Controles del encabezado (menú, logotipo, idioma): tampoco se solapan entre sí.
+  if (conEncabezado) {
+    const controles = [...encabezado.querySelectorAll('a, button')].filter(visible)
+    for (const [i, a] of controles.entries())
+      for (const b of controles.slice(i + 1))
+        if (tocan(a.getBoundingClientRect(), b.getBoundingClientRect()))
+          problemas.push(`solape en el encabezado: ${nombre(a)} ⟂ ${nombre(b)}`)
+  }
   return [...new Set(problemas)]
 }
 
@@ -309,9 +324,12 @@ const TODAS: Partial<Preferencias> = {
   interlineado: true,
   interletrado: true,
   negrita: true,
+  contraste: true,
+  saturacion: true,
   enlaces: true,
   titulos: true,
-  saturacion: true,
+  guia: true,
+  pausa: true,
 }
 const HEROES = (['home', 'nosotros', 'proyectos', 'salud', 'eventos'] as const).flatMap((key) =>
   LANGS.map((lang) => pathFor(key, lang)),
@@ -335,7 +353,8 @@ describe.each([
         await page.goto(BASE + path, { waitUntil: 'load' })
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(300)
-        for (const p of await page.evaluate(revisarHero)) fallos.push(`${path} · ${p}`)
+        // En «Normal» el encabezado no se revisa: a 320 px ya se solapan 4 px hoy (docs/known-issues.md).
+        for (const p of await page.evaluate(revisarHero, Object.keys(prefs).length > 0)) fallos.push(`${path} · ${p}`)
         await page.close()
       }
       await ctx.close()
@@ -343,4 +362,113 @@ describe.each([
     },
     120_000,
   )
+})
+
+describe('alto contraste del sistema (prefers-contrast: more)', () => {
+  it('se activa solo; apagarlo en el panel se guarda y sobrevive a una recarga', async () => {
+    const ctx = await contexto(1440, undefined, { contrast: 'more' })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/')
+    expect(await atributosDeHtml(page)).toEqual({ 'data-a11y-contraste': '' })
+    await page.locator('[data-a11y-boton]').click()
+    const interruptor = page.getByRole('switch', { name: dict.es.common.a11y.contraste })
+    await expect.poll(() => interruptor.getAttribute('aria-checked')).toBe('true')
+    await interruptor.click()
+    await page.reload()
+    expect(await atributosDeHtml(page)).toEqual({})
+    expect(await page.evaluate((k) => localStorage.getItem(k), CLAVE)).toBe('{"contraste":false}')
+    await ctx.close()
+  })
+})
+
+// Video mínimo versionado (ver site.e2e.test.ts): los de public/ están en Git LFS y CI no los descarga.
+const VIDEO_PRUEBA = readFileSync(new URL('./fixtures/video-prueba.webm', import.meta.url))
+
+describe('pausar animaciones', () => {
+  async function abrir(path: string, prefs?: Partial<Preferencias>, opciones: { introVisto?: boolean } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' })
+    await ctx.addInitScript(
+      ([clave, p, visto]) => {
+        if (visto) sessionStorage.setItem('ecoyai-intro-seen', '1')
+        if (p) localStorage.setItem(clave, p)
+        Object.defineProperty(navigator, 'connection', { value: { saveData: false, effectiveType: '4g' } })
+      },
+      [CLAVE, prefs ? JSON.stringify(prefs) : null, opciones.introVisto ?? true] as const,
+    )
+    await ctx.route('**/video/*.{webm,mp4}', (r) => r.fulfill({ body: VIDEO_PRUEBA, contentType: 'video/webm' }))
+    const page = await ctx.newPage()
+    const videos: string[] = []
+    page.on('request', (r) => {
+      if (/\.(webm|mp4)$/.test(r.url())) videos.push(r.url())
+    })
+    await page.goto(BASE + path, { waitUntil: 'load' })
+    return { ctx, page, videos }
+  }
+
+  it('sin intro al empezar en la portada', async () => {
+    const { ctx, page } = await abrir('/', { pausa: true }, { introVisto: false })
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-intro'))).not.toBe('active')
+    await ctx.close()
+  })
+
+  it.each([pathFor('home', 'es'), pathFor('eventos', 'es')])(
+    'en %s el video no arranca ni se descarga hasta que se pide',
+    async (path) => {
+      const { ctx, page, videos } = await abrir(path, { pausa: true })
+      await page.waitForTimeout(800)
+      expect(videos).toEqual([])
+      await page.getByRole('button', { name: dict.es.common.video.playAria }).click()
+      await expect.poll(() => videos.length).toBeGreaterThan(0)
+      await ctx.close()
+    },
+  )
+
+  it('activada con el video en marcha, lo pausa en el momento', async () => {
+    const { ctx, page } = await abrir('/')
+    const tiempo = () => page.locator('main video').evaluate((v: HTMLVideoElement) => v.currentTime)
+    await expect.poll(tiempo).toBeGreaterThan(0)
+    await page.locator('[data-a11y-boton]').click()
+    await page.getByRole('switch', { name: dict.es.common.a11y.pausa }).click()
+    expect(await page.locator('main video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+    await ctx.close()
+  })
+
+  it('sin transiciones ni animaciones de CSS', async () => {
+    const { ctx, page } = await abrir('/', { pausa: true })
+    const duraciones = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')].flatMap((el) => {
+        const s = getComputedStyle(el)
+        return [s.transitionDuration, s.animationDuration]
+          .flatMap((d) => d.split(', '))
+          .map((d) => parseFloat(d) * (d.endsWith('ms') ? 1 : 1000))
+      }),
+    )
+    expect(Math.max(...duraciones)).toBeLessThanOrEqual(0.01)
+    await ctx.close()
+  })
+})
+
+describe('guía de lectura', () => {
+  it('con ratón sigue al puntero sin capturar clics', async () => {
+    const ctx = await contexto(1440, { guia: true })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/')
+    await page.mouse.move(400, 300)
+    const banda = page.locator('[data-a11y-guia-banda]')
+    await expect.poll(() => banda.evaluate((b) => Math.round(b.getBoundingClientRect().top))).toBe(278)
+    expect(await banda.evaluate((b) => getComputedStyle(b).pointerEvents)).toBe('none')
+    expect(await banda.getAttribute('aria-hidden')).toBe('true')
+    await ctx.close()
+  })
+
+  it('en táctil no se ofrece ni se aplica aunque esté guardada', async () => {
+    const ctx = await contexto(390, { guia: true }, { hasTouch: true, isMobile: true })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/')
+    expect(await atributosDeHtml(page)).toEqual({})
+    expect(await page.locator('[data-a11y-guia-banda]').count()).toBe(0)
+    await page.locator('[data-a11y-boton]').click()
+    expect(await page.getByRole('switch', { name: dict.es.common.a11y.guia }).count()).toBe(0)
+    await ctx.close()
+  })
 })
