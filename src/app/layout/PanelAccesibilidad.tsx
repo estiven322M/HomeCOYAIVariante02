@@ -349,7 +349,7 @@ function Encabezado({
           ref={titulo}
           id={tituloId}
           tabIndex={-1}
-          className="font-serif text-[1.625rem] font-normal leading-[1.1] outline-none"
+          className="font-serif text-[min(1.625rem,9vw)] font-normal leading-[1.1] outline-none"
         >
           {a.titulo}
         </h2>
