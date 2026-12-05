@@ -30,6 +30,21 @@ export const common = {
     language: 'Idioma',
     rights: 'Todos los derechos reservados.',
   },
+  /**
+   * Franja de asociados sobre el pie (datos en content/asociados.ts). El nombre accesible de cada enlace es
+   * «<nombre>: <visit>, <newTab>» (sin aria-label: incluye el texto visible). `{n}` y `{total}` se sustituyen por números.
+   */
+  asociados: {
+    eyebrow: 'Alianzas',
+    title: 'En alianza con',
+    visit: 'Visitar sitio',
+    newTab: 'abre en una pestaña nueva',
+    carousel: 'carrusel',
+    prev: 'Asociados anteriores',
+    next: 'Asociados siguientes',
+    groups: 'Elegir grupo de asociados',
+    group: 'Grupo {n} de {total}',
+  },
   /** Página provisional de la política de datos (/privacidad/) hasta que exista la política real. */
   privacy: { title: 'Política de privacidad', description: 'Política de tratamiento de datos personales de ÉCOYAI.' },
   soon: 'Esta sección estará disponible pronto',

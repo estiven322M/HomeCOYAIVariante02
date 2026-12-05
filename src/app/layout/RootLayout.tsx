@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { useLang } from '@/shared/i18n'
 import { useIntro } from '@/shared/intro/intro-context'
+import { Asociados } from './Asociados'
 import { Footer } from './Footer'
 import { FocusOnNavigate } from './FocusOnNavigate'
 import { Intro } from './Intro'
 import { SideNav } from './SideNav'
 
-/** Estructura global: intro, enlace de salto, menú lateral, contenido de la página y pie. */
+/** Estructura global: intro, enlace de salto, menú lateral, contenido de la página, franja de asociados y pie. */
 export function RootLayout({ children }: { children: ReactNode }) {
   const { t } = useLang()
   const { phase } = useIntro()
@@ -27,6 +28,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         <main id="contenido" tabIndex={-1} className="outline-none">
           {children}
         </main>
+        <Asociados />
         <Footer />
       </div>
     </>

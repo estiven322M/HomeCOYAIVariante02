@@ -21,8 +21,8 @@ src/
     routes/           un módulo por página (home, nosotros, proyectos, salud, eventos, galeria, colaborar, contacto, not-found)
     DocumentHead.tsx  <title>, descripción, robots, canonical, hreflang, Open Graph
     ErrorBoundary.tsx pantalla de respaldo accesible
-    layout/           RootLayout (<main id="contenido">), Intro (overlay), SideNav, Footer + FooterPaisaje (pie global),
-                      FocusOnNavigate
+    layout/           RootLayout (<main id="contenido">), Intro (overlay), SideNav, Asociados (franja sobre el pie),
+                      Footer + FooterPaisaje (pie global), FocusOnNavigate
   pages/            un componente por página; solo ensambla secciones
   features/         un dominio por carpeta (hoy: home, nosotros, proyectos, salud, eventos, galeria)
     <dominio>/components/  componentes propios del dominio
@@ -38,11 +38,11 @@ src/
 react-router.config.ts   modo framework: appDirectory, ssr: false, prerender
 config/             plugins de Vite: robots.txt y plugins de Figma (aislados)
 scripts/            preview.mjs (sirve build/client como Netlify), finalize-build.mjs (404.html), capture.mjs y
-                    capture-footer.mjs (capturas), measure-intro.mjs (mide la duración del intro) e images.mjs (`pnpm images`: derivados optimizados)
+                    capture-footer.mjs y capture-asociados.mjs (capturas), measure-intro.mjs (mide la duración del intro) e images.mjs (`pnpm images`: derivados optimizados)
 assets-src/         originales de las imágenes que no están ya en `public/` (entrada de `pnpm images`)
 docs/               esta documentación, ADR y problemas conocidos
 test/               render con router, preparación común y verificación posterior al build (post-build/)
-e2e/                pruebas de extremo a extremo con Playwright (menú, idioma, 404, intro; el pie en footer.e2e.test.ts)
+e2e/                pruebas de extremo a extremo con Playwright (menú, idioma, 404, intro; el pie en footer.e2e.test.ts y la franja de asociados en asociados.e2e.test.ts)
 ```
 
 Solo existen las features que tienen contenido propio. `colaborar` y `contacto` no tienen feature:
@@ -113,7 +113,8 @@ cubre «Donaciones / Alianzas». Ningún enlace interno es un `<a href="#ancla">
 - **Encabezado.** Transparente solo sobre el hero de la portada; en las demás páginas tiene el mismo fondo sólido
   que aparece al hacer scroll.
 - **Pie global** (`app/layout/Footer.tsx`): enlaces reales a todas las páginas, así que sin JavaScript basta para
-  recorrer el sitio. Ver «Pie global».
+  recorrer el sitio. Ver «Pie global». Encima, la franja de asociados (`app/layout/Asociados.tsx`; ver «Franja de
+  asociados»).
 - **Páginas con contenido por llegar** (`colaborar`; y `contacto`, que solo
   tiene `ProvisionalPage`: su nombre y descripción de `common.nav` como título y entradilla): título, el texto que ya
   existe y `SoonNotice` («Esta sección estará disponible pronto» + enlace a la portada). Ningún botón apunta a la página en la
@@ -142,7 +143,7 @@ cubre «Donaciones / Alianzas». Ningún enlace interno es un `<a href="#ancla">
 ## Pie global
 
 Uno solo, igual en todas las páginas (también la 404, Privacidad y Gracias): `Footer` lo monta `RootLayout` después de
-`<main>`. Diseño «Dosel al atardecer».
+`<main>` y de la franja de asociados. Diseño «Dosel al atardecer».
 
 - **Contenido:** marca y lema; la ubicación es `common.sideNav.place` (la misma del menú); «Explora» sale de
   `useNav()` (`NAV_KEYS`) y desde `md` se llena por columnas (4 filas), así que el orden visible es el del DOM.
@@ -179,6 +180,59 @@ unos 6 KB y las pruebas lo limitan a 15 (va en cada HTML prerenderizado).
   hileras desfasadas; si convergieran en la punta se leería como una carpa. Se dibuja después del dosel frontal y lleva
   una loma en cada esquina para unirse igual a cualquier ancho. **En un mismo `<path>`, todos los contornos van en el
   mismo sentido**: uno invertido deja un hueco donde se solapan.
+
+## Franja de asociados
+
+Una sola, igual en todas las páginas (también la 404, Privacidad y Gracias) y en los dos idiomas: `Asociados`
+(`app/layout/Asociados.tsx`) la monta `RootLayout` entre `<main>` y el pie. Va fuera del `<footer>`: es una sección
+clara con su propio foco (achiote, el global), mientras que el pie es la información del sitio sobre huito. Diseño
+«B · Franja sobre el footer» (Claude Design): fondo arena clara, borde superior `huito/14` y uno inferior `huito/20`
+que la separa del cielo del paisaje.
+
+- **Datos** (`content/asociados.ts`, sin idioma): `{ id, nombre, url, logo? }`. Los rótulos van en
+  `common.asociados` (es/en). `content/asociados.test.ts` exige ids únicos, URL https y, si hay logo, que el archivo
+  exista.
+- **Según la cantidad:** sin asociados la franja no existe; con 1, una fila (rótulo, rombo y título a la izquierda y
+  el enlace a la derecha desde `lg`; en `md`, rótulo sobre título; apilado en móvil); de 2 a 4, una rejilla con las
+  tarjetas del carrusel; desde 5 (`MIN_CARRUSEL`), un carrusel.
+- **Enlace:** uno solo por asociado (logo o nombre y «Visitar sitio» juntos), en pestaña nueva con
+  `rel="noopener noreferrer"`. **Sin `aria-label`:** el nombre accesible sale del contenido más dos piezas
+  `sr-only` («:» y «, abre en una pestaña nueva»): «Tao Zen Family: Visitar sitio, abre en una pestaña nueva». Así
+  contiene el texto visible tal cual y en orden (WCAG 2.5.3); con `aria-label`, axe marca
+  `label-content-name-mismatch`. Chromium pone espacios antes de la puntuación («Family : Visitar»), que los lectores
+  no leen. El enlace es `relative`: si no, esas piezas (absolutas) se escapan de la pista del carrusel y ensanchan la
+  página.
+- **Logo:** mientras no exista, el nombre en Fraunces (sin recuadro; con un asociado, alineado con el rótulo). Con
+  `logo`, un `<img alt="">` en la misma caja (220 × 64 en la fila; 72/80 px de alto en las tarjetas), con
+  `object-contain`; el nombre queda solo para lectores. Para añadirlo:
+  - **SVG:** copiarlo a `public/asociados/<id>.svg` y declarar `logo: { src, ancho, alto }` (medidas del `viewBox`).
+  - **PNG transparente:** copiarlo a `assets-src/asociados/<id>.png`, añadir un trabajo a `JOBS` en
+    `scripts/images.mjs` (salida `public/asociados/<id>`, ancho 440: el doble de la caja; sin `grade`), ejecutar
+    `pnpm images asociados` y declarar `/asociados/<id>-440.webp` con sus medidas.
+- **Carrusel:** pista con desplazamiento nativo e imán (`overflow-x-auto`, `snap-x snap-mandatory`, `snap-start` en
+  cada tarjeta). Visibles: 2 en móvil, 3 desde `md` y 5 desde `lg`; los fija el CSS (`basis`) y `medir()` los lee del
+  DOM (distancia entre las dos primeras tarjetas), así que no se duplican. Grupos = ⌈n / visibles⌉ y el último se
+  alinea al final, que también es comienzo de una tarjeta. Se desliza con el dedo, la rueda o al tabular hasta una
+  tarjeta oculta (el navegador la trae a la vista y el punto activo lo sigue: escucha `scroll`).
+  - **Controles solo tras hidratar** (`useHydrated`) y si hay más de un grupo: sin JavaScript la pista es una lista que
+    se desplaza (con su barra), y el número de grupos depende del ancho, que el HTML prerenderizado no conoce. Una
+    pareja de flechas junto al título desde `md` y otra bajo la pista en móvil (el CSS oculta la que no toca).
+  - **Flechas:** `aria-disabled` en los extremos, no `disabled` (no se pierde el foco). **Puntos:** `role="group"`,
+    «Grupo n de total» y `aria-current` en el activo, que es un rombo ocre con borde achiote (el ocre solo da 2,0:1 sobre
+    arena clara). 44 px en móvil, 32 desde `md`.
+  - Nunca avanza solo. `scrollTo` con `behavior: 'smooth'`, o `'auto'` con «reducir movimiento».
+- **Demo local:** `ASOCIADOS_DEMO=1 pnpm build` (en PowerShell, `$env:ASOCIADOS_DEMO='1'`) cambia
+  `content/asociados.ts` por `asociados.demo.ts`: el real y cinco `[EJEMPLO]`, uno con nombre largo y otro con logo.
+  Después hay que volver a construir sin la variable: `verify:build` falla si la franja publicada no es exactamente la
+  de `content/asociados.ts` en cada página y en las dos 404.
+- **Capturas:** `node scripts/capture-asociados.mjs --label <nombre> [--paginas home,proyectos,404] [--grupo2]` guarda
+  en `.baseline/asociados/<nombre>/` la franja y el final real de cada página (es/en; 390, 768 y 1440) y mide
+  desborde, áreas táctiles y axe.
+- **Pruebas:** unitarias de los tres modos y del carrusel (`Asociados.test.tsx`, con la maqueta simulada);
+  `e2e/asociados.e2e.test.ts` contra el build real (todas las páginas, nombre accesible calculado por Chromium, axe,
+  foco, áreas táctiles, sin JavaScript) y, con `ASOCIADOS_DEMO=1 pnpm build && ASOCIADOS_DEMO=1 pnpm test:e2e
+  e2e/asociados.e2e.test.ts`, el carrusel (flechas con teclado, puntos, tabulador, deslizamiento táctil, «reducir
+  movimiento», sin avance automático, axe). Con la variable, `vitest.e2e.config.ts` lee los datos de la demo.
 
 ## Cómo añadir una página
 

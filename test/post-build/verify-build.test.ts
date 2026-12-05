@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dict } from '@/content'
 import { ANCHOS_MINIATURA, FOTOS, type FotoGaleria } from '@/content/galeria'
+import { ASOCIADOS } from '@/content/asociados'
 import { MUNICIPIOS, PRESENCIA } from '@/content/territorio'
 import { ATRIBUTO_PENDIENTE, FILTRO_BOOT_SCRIPT } from '@/shared/lib/galeria-boot'
 import {
@@ -327,6 +328,36 @@ describe('build/client', () => {
       const fin = html.indexOf('<div class="mx-auto grid', inicio)
       expect(fin).toBeGreaterThan(inicio)
       expect(Buffer.byteLength(html.slice(inicio, fin))).toBeLessThan(15 * 1024)
+    })
+  })
+
+  // La franja de asociados (ASOCIADOS_DEMO=1 es solo local): justo antes del pie, con exactamente los datos reales.
+  describe('franja de asociados en el HTML estático', () => {
+    const archivos = [
+      ...pages.map(({ key, lang }) => fileFor(pathFor(key, lang))),
+      join(BUILD, '404.html'),
+      join(BUILD, 'en/404.html'),
+    ]
+
+    it.each(archivos)('%s: los asociados publicados, fuera de <main> y sin datos de demostración', (file) => {
+      const doc = parse(file)
+      const franja = doc.querySelector('footer')?.previousElementSibling
+      if (ASOCIADOS.length === 0) {
+        expect(franja?.tagName).toBe('MAIN')
+        return
+      }
+      expect(franja?.tagName).toBe('SECTION')
+      expect(franja!.closest('main, [inert], [aria-hidden="true"]')).toBeNull()
+      expect(franja!.querySelector('h2')).not.toBeNull()
+      const enlaces = [...franja!.querySelectorAll('a')]
+      expect(enlaces.map((a) => a.getAttribute('href'))).toEqual(ASOCIADOS.map((a) => a.url))
+      for (const a of enlaces) {
+        expect(a.getAttribute('target')).toBe('_blank')
+        expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+      }
+      expect(franja!.outerHTML).not.toMatch(/example\.org|\[(EJEMPLO|EXAMPLE)\]/)
+      // Con menos de 5 no hay carrusel; con 5 o más, sus controles solo existen tras hidratar.
+      expect(franja!.querySelector('button')).toBeNull()
     })
   })
 
