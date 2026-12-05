@@ -467,9 +467,15 @@ describe('guía de lectura', () => {
     const ctx = await contexto(1440, { guia: true })
     const page = await ctx.newPage()
     await page.goto(BASE + '/')
-    await page.mouse.move(400, 300)
     const banda = page.locator('[data-a11y-guia-banda]')
-    await expect.poll(() => banda.evaluate((b) => Math.round(b.getBoundingClientRect().top))).toBe(278)
+    // El ratón se mueve en cada intento: un movimiento anterior a la hidratación no llega al oyente (en CI, más lento).
+    let y = 300
+    await expect
+      .poll(async () => {
+        await page.mouse.move(400, (y = y === 300 ? 301 : 300))
+        return (await banda.evaluate((b) => Math.round(b.getBoundingClientRect().top))) - (y - 300)
+      })
+      .toBe(278)
     expect(await banda.evaluate((b) => getComputedStyle(b).pointerEvents)).toBe('none')
     expect(await banda.getAttribute('aria-hidden')).toBe('true')
     await ctx.close()
