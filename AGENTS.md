@@ -16,6 +16,7 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
 - `pnpm video <original>` — derivados del video de Eventos; el original no se versiona (ver ARCHITECTURE). `EVENTOS_DEMO=1 pnpm build` = demo con ejemplos, solo local.
 - `pnpm audios "<carpeta>"` — audios de las fichas de Proyectos; sus originales no se versionan (ver «Fichas de «Nuestro compromiso»» en ARCHITECTURE).
 - `FOOTER_DEMO=1 pnpm build` (o `=parcial`) = pie con contacto y redes ficticios, solo local (ver «Pie global» en ARCHITECTURE).
+- `ASOCIADOS_DEMO=1 pnpm build` = franja de asociados con 6 (carrusel), solo local; su e2e: `ASOCIADOS_DEMO=1 pnpm test:e2e e2e/asociados.e2e.test.ts` (ver «Franja de asociados» en ARCHITECTURE).
 - `pnpm mapa` — regenera la geometría del mapa del Putumayo desde `assets-src/mapa/` (ver «Página Proyectos» en ARCHITECTURE).
 - `pnpm images` — genera los derivados `.webp` (sharp) a partir de `assets-src/` o `public/`; ver README.
 - `pnpm images galeria "<carpeta>"` — derivados de la Galería; sus originales no se versionan (ver «Página Galería» en ARCHITECTURE). `GALERIA_DEMO=1 pnpm build` = demo con ejemplos, solo local.
@@ -27,8 +28,8 @@ Node >= 22.22 (`.node-version`) and pnpm 10 (`packageManager`). If `pnpm` is not
 - `react-router.config.ts` — `appDirectory: 'src/app'`, `ssr: false`, `prerender` (paths come from the route table).
 - `src/app/` — `root.tsx` (HTML document + providers), `routes.ts` (generated from the route table, plus the `*` 404 route), `routes/` (one
   module per page), `DocumentHead.tsx` (title, description, robots, canonical, hreflang, Open Graph), `ErrorBoundary.tsx`,
-  `layout/` (`RootLayout` with `<main id="contenido">`, `SideNav`, global `Footer` with its `FooterPaisaje` SVG,
-  `FocusOnNavigate`, `Intro`). Footer contact and social links come from `content/contacto.ts`; empty blocks are hidden.
+  `layout/` (`RootLayout` with `<main id="contenido">`, `SideNav`, the partners band `Asociados` above the footer, global `Footer` with its `FooterPaisaje` SVG,
+  `FocusOnNavigate`, `Intro`). Footer contact and social links come from `content/contacto.ts`; empty blocks are hidden. Partners come from `content/asociados.ts` (none: no band; 1–4: static row; 5+: carousel).
 - `src/pages/` — one component per page; only assembles sections.
 - `src/features/<domain>/components/` — domain code (`home`, `nosotros`, `proyectos`, `salud`, `eventos`, `galeria`). ESLint reads the folders to enforce layer rules. A feature never imports another feature.
 - `src/shared/` — `ui/`, `hooks/`, `lib/`, `i18n/` (language context, `LangSwitch`, **route table `routes.ts`**: pages, `NAV_KEYS`, 404), `intro/`, `styles/`.
