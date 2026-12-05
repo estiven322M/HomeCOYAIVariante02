@@ -293,7 +293,13 @@ describe('build/client', () => {
 
     it('el overlay del intro viene en el HTML y el script de arranque está en <head>', () => {
       expect(doc.querySelector('.intro-root')).not.toBeNull()
-      expect(doc.head.querySelector('script:not([src]):not([type])')?.textContent).toContain('data-intro')
+      const inline = [...doc.head.querySelectorAll('script:not([src]):not([type])')].map((s) => s.textContent ?? '')
+      const intro = inline.findIndex((s) => s.includes('data-intro'))
+      expect(intro).toBeGreaterThanOrEqual(0)
+      // El del panel de accesibilidad va antes: el del intro lee data-a11y-pausa.
+      const a11y = inline.findIndex((s) => s.includes('ecoyai-a11y'))
+      expect(a11y).toBeGreaterThanOrEqual(0)
+      expect(a11y).toBeLessThan(intro)
     })
 
     it('no precarga las diapositivas diferidas del carrusel', () => {

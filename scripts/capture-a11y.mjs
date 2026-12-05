@@ -9,7 +9,8 @@
 // visto y las animaciones de CSS detenidas, así que dos capturas del mismo build son idénticas. `--prefs` guarda esas
 // preferencias en localStorage antes de cargar (como si el visitante las hubiera elegido); `--ocultar-boton` oculta el
 // botón del panel, que es lo único nuevo con todo en «Normal»; `--ventana` captura solo la ventana y `--panel` además
-// abre el panel.
+// abre el panel. `--raton <y>` mueve el ratón a esa altura (guía de lectura) y `--contraste-sistema` emula
+// `prefers-contrast: more`.
 // La comparación cuenta los píxeles distintos de cada pareja con sharp y falla si alguno difiere.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
@@ -89,7 +90,9 @@ const anchos = (arg('--anchos') ?? '390,768,1440').split(',').map(Number)
 const prefs = arg('--prefs')
 const ocultarBoton = process.argv.includes('--ocultar-boton')
 const panel = process.argv.includes('--panel')
-const ventana = panel || process.argv.includes('--ventana')
+const raton = arg('--raton')
+const ventana = panel || raton !== undefined || process.argv.includes('--ventana')
+const contrasteSistema = process.argv.includes('--contraste-sistema')
 const nombreDe = (ruta) => (ruta === '/' ? 'inicio' : ruta.replace(/^\/|\/$/g, '').replace(/\//g, '_'))
 
 const OUT = `${BASE_DIR}/${label}`
@@ -112,7 +115,11 @@ try {
   }
   const browser = await chromium.launch()
   for (const width of anchos) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    const ctx = await browser.newContext({
+      viewport: { width, height: 900 },
+      reducedMotion: 'reduce',
+      contrast: contrasteSistema ? 'more' : 'no-preference',
+    })
     await ctx.addInitScript((p) => {
       sessionStorage.setItem('ecoyai-intro-seen', '1')
       if (p) localStorage.setItem('ecoyai-a11y', p)
@@ -141,6 +148,7 @@ try {
       )
       if (ocultarBoton) await page.addStyleTag({ content: '[data-a11y-boton]{visibility:hidden!important}' })
       const archivo = `${OUT}/${nombreDe(ruta)}-${width}.png`
+      if (raton !== undefined) await page.mouse.move(width / 2, Number(raton))
       if (panel) {
         await page.locator('[data-a11y-boton]').click()
         await page.waitForTimeout(200)
