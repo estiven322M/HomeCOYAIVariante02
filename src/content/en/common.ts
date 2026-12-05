@@ -38,7 +38,6 @@ export const common = {
     eyebrow: 'Partnerships',
     title: 'In partnership with',
     visit: 'Visit website',
-    visitAria: 'visit website',
     newTab: 'opens in a new tab',
     carousel: 'carousel',
     prev: 'Previous partners',
