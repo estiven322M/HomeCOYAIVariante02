@@ -173,7 +173,7 @@ describe('preferencias guardadas', () => {
     const page = await ctx.newPage()
     await page.goto(BASE + '/')
     await page.locator('[data-a11y-boton]').click()
-    await page.getByRole('radio', { name: dict.es.common.a11y.tamanos.grande }).click()
+    await page.getByRole('radio', { name: dict.es.common.a11y.tamanos.grande, exact: true }).click()
     await page.getByRole('switch', { name: dict.es.common.a11y.titulos }).click()
     await page.reload()
     expect(await atributosDeHtml(page)).toEqual({ 'data-a11y-texto': 'grande', 'data-a11y-titulos': '' })
