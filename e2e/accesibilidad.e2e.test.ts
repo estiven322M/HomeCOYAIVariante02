@@ -1,0 +1,238 @@
+// Panel de accesibilidad: el panel (teclado, foco, Esc, «Atrás», sin desplazamiento horizontal), la aplicación antes de
+// pintar y cada opción en todas las páginas (sin desborde horizontal y axe sin infracciones nuevas).
+// Uso: pnpm run build && pnpm run test:e2e e2e/accesibilidad.e2e.test.ts
+import { spawn, type ChildProcess } from 'node:child_process'
+import AxeBuilder from '@axe-core/playwright'
+import { chromium, type Browser, type Page } from 'playwright'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { dict } from '@/content'
+import { CLAVE, NOMBRES_ATRIBUTOS, type Preferencias } from '@/shared/a11y/preferencias'
+import { LANGS, pathFor } from '@/shared/i18n/routes'
+import { AXE_PAGES, esConocida } from './axe-conocidas'
+
+const PORT = 4198
+const BASE = `http://localhost:${PORT}`
+
+let server: ChildProcess
+let browser: Browser
+
+beforeAll(async () => {
+  server = spawn(process.execPath, ['scripts/preview.mjs'], {
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: 'ignore',
+  })
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(BASE)).ok) break
+    } catch {
+      /* aún no escucha */
+    }
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  browser = await chromium.launch()
+}, 30_000)
+
+afterAll(async () => {
+  await browser?.close()
+  server?.kill()
+})
+
+/** Contexto con el intro visto, movimiento reducido y, si se dan, preferencias ya guardadas. */
+async function contexto(
+  width: number,
+  prefs?: Partial<Preferencias>,
+  extra: Parameters<Browser['newContext']>[0] = {},
+) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...extra })
+  await ctx.addInitScript(
+    ([clave, p]) => {
+      sessionStorage.setItem('ecoyai-intro-seen', '1')
+      if (p) localStorage.setItem(clave, p)
+    },
+    [CLAVE, prefs ? JSON.stringify(prefs) : null] as const,
+  )
+  return ctx
+}
+
+const atributosDeHtml = (page: Page) =>
+  page.evaluate(
+    (nombres) =>
+      Object.fromEntries(
+        nombres
+          .filter((n) => document.documentElement.hasAttribute(n))
+          .map((n) => [n, document.documentElement.getAttribute(n)]),
+      ),
+    NOMBRES_ATRIBUTOS,
+  )
+
+describe.each(LANGS)('panel · %s', (lang) => {
+  const a = dict[lang].common.a11y
+  const boton = (page: Page) => page.locator('[data-a11y-boton]')
+  const panel = (page: Page) => page.getByRole('dialog', { name: a.titulo })
+
+  it('escritorio: no modal, foco al título, Esc y «Atrás» cierran y el foco vuelve a la pestaña', async () => {
+    const ctx = await contexto(1440)
+    const page = await ctx.newPage()
+    await page.goto(BASE + pathFor('home', lang))
+    await boton(page).click()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H2')
+    expect(await panel(page).getAttribute('aria-modal')).toBe('false')
+    // La página sigue usable al lado: el menú se puede abrir con el panel abierto.
+    expect(await page.evaluate(() => document.querySelector('main')?.closest('[inert]'))).toBeNull()
+    await page.keyboard.press('Escape')
+    await expect.poll(() => panel(page).count()).toBe(0)
+    await expect.poll(() => boton(page).evaluate((b) => b === document.activeElement)).toBe(true)
+
+    await boton(page).click()
+    await page.goBack()
+    await expect.poll(() => panel(page).count()).toBe(0)
+    expect(page.url()).toBe(BASE + pathFor('home', lang))
+    await expect.poll(() => boton(page).evaluate((b) => b === document.activeElement)).toBe(true)
+    await ctx.close()
+  })
+
+  it('móvil: hoja modal; «Atrás» la cierra y el foco vuelve a la pestaña', async () => {
+    const ctx = await contexto(390)
+    const page = await ctx.newPage()
+    await page.goto(BASE + pathFor('home', lang))
+    await boton(page).click()
+    expect(await panel(page).getAttribute('aria-modal')).toBe('true')
+    expect(await panel(page).evaluate((d) => d.matches(':modal'))).toBe(true)
+    await page.goBack()
+    await expect.poll(() => panel(page).count()).toBe(0)
+    await expect.poll(() => boton(page).evaluate((b) => b === document.activeElement)).toBe(true)
+    await ctx.close()
+  })
+
+  it.each([
+    [1440, 'normal'],
+    [1440, 'muy-grande'],
+    [390, 'normal'],
+    [390, 'muy-grande'],
+    [320, 'muy-grande'],
+  ] as const)(
+    'a %i px con texto %s: sin desplazamiento horizontal, nada cortado y objetivos de 44 px',
+    async (width, texto) => {
+      const ctx = await contexto(width, { texto, interletrado: true, negrita: true })
+      const page = await ctx.newPage()
+      await page.goto(BASE + pathFor('home', lang))
+      await boton(page).click()
+      const problemas = await panel(page).evaluate((d) => {
+        const p: string[] = []
+        for (const el of d.querySelectorAll<HTMLElement>('*')) {
+          if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
+            p.push(`desborde horizontal: ${el.tagName}.${el.className}`)
+        }
+        if (d.scrollWidth > d.clientWidth + 1) p.push('el panel se desplaza en horizontal')
+        for (const b of d.querySelectorAll<HTMLElement>('button')) {
+          const r = b.getBoundingClientRect()
+          if (r.height < 44 || r.width < 44) p.push(`objetivo pequeño (${r.width}×${r.height}): ${b.textContent}`)
+          if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)
+            p.push(`texto cortado: ${b.textContent}`)
+        }
+        return p
+      })
+      expect(problemas).toEqual([])
+      await ctx.close()
+    },
+  )
+})
+
+describe('preferencias guardadas', () => {
+  it('se aplican antes de pintar, sin JavaScript de la app (solo el script de <head>)', async () => {
+    const ctx = await contexto(1440, { texto: 'muy-grande', enlaces: true, negrita: true })
+    // Sin los módulos de la app: lo que se vea lo puso el script de <head>.
+    await ctx.route('**/assets/*.js', (r) => r.abort())
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
+    expect(await atributosDeHtml(page)).toEqual({
+      'data-a11y-texto': 'muy-grande',
+      'data-a11y-enlaces': '',
+      'data-a11y-negrita': '',
+    })
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20.8px')
+    expect(await page.locator('#a11y-fuentes-negrita').count()).toBe(1)
+    await ctx.close()
+  })
+
+  it('sin nada guardado no hay ningún atributo ni se descargan los pesos de negrita', async () => {
+    const ctx = await contexto(1440)
+    const page = await ctx.newPage()
+    const fuentes: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('fonts.')) fuentes.push(r.url())
+    })
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    expect(await atributosDeHtml(page)).toEqual({})
+    expect(fuentes.filter((u) => u.includes('wght@700') || u.includes('9..144,600'))).toEqual([])
+    await ctx.close()
+  })
+
+  it('el panel guarda la elección y sobrevive a una recarga', async () => {
+    const ctx = await contexto(1440)
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/')
+    await page.locator('[data-a11y-boton]').click()
+    await page.getByRole('radio', { name: dict.es.common.a11y.tamanos.grande }).click()
+    await page.getByRole('switch', { name: dict.es.common.a11y.titulos }).click()
+    await page.reload()
+    expect(await atributosDeHtml(page)).toEqual({ 'data-a11y-texto': 'grande', 'data-a11y-titulos': '' })
+    await expect
+      .poll(() => page.locator('[data-a11y-boton]').getAttribute('aria-label'))
+      .toBe(dict.es.common.a11y.abrirConAjustes.replace('{n}', '2'))
+    await ctx.close()
+  })
+})
+
+/** Cada opción sola y todas juntas. */
+const OPCIONES: [string, Partial<Preferencias>][] = [
+  ['texto grande', { texto: 'grande' }],
+  ['texto muy grande', { texto: 'muy-grande' }],
+  ['interlineado', { interlineado: true }],
+  ['interletrado', { interletrado: true }],
+  ['negrita', { negrita: true }],
+  ['enlaces', { enlaces: true }],
+  ['títulos', { titulos: true }],
+  ['saturación baja', { saturacion: true }],
+  [
+    'todas',
+    {
+      texto: 'muy-grande',
+      interlineado: true,
+      interletrado: true,
+      negrita: true,
+      enlaces: true,
+      titulos: true,
+      saturacion: true,
+    },
+  ],
+]
+
+describe.each(OPCIONES)('opción «%s» en todas las páginas', (_, prefs) => {
+  const anchos = prefs.texto ? [390, 1024, 1440] : [390, 1440]
+  it.each(anchos)(
+    'a %i px: sin desborde horizontal y axe sin infracciones nuevas',
+    async (width) => {
+      const ctx = await contexto(width, prefs)
+      const fallos: string[] = []
+      for (const { key, lang, path } of AXE_PAGES) {
+        const page = await ctx.newPage()
+        await page.goto(BASE + path, { waitUntil: 'load' })
+        await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
+        const desborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+        if (desborde > 0) fallos.push(`${path} · desborde horizontal de ${desborde}px`)
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze()
+        for (const v of violations)
+          for (const node of v.nodes) {
+            if (!esConocida(v.id, key, node.html)) fallos.push(`${lang} ${path} · ${v.id}: ${node.target.join(' ')}`)
+          }
+        await page.close()
+      }
+      await ctx.close()
+      expect(fallos).toEqual([])
+    },
+    300_000,
+  )
+})
