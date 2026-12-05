@@ -611,9 +611,13 @@ html[data-filtro-pendiente] footer {
    atributos (todo en «Normal») nada de esto se aplica. Va fuera de las capas a propósito: así gana a las utilidades
    (interlineado, interletrado y peso de cada componente) solo cuando la opción está activa. */
 
-/* La pestaña del panel ocupa la esquina inferior derecha: un control enfocado nunca queda debajo (WCAG 2.4.11). */
+/* La pestaña del panel ocupa la esquina inferior derecha (su alto más su separación del borde): lo que se enfoca o se
+   desplaza hasta verse nunca queda debajo (WCAG 2.4.11). */
 html {
-  scroll-padding-bottom: 5.5rem;
+  scroll-padding-bottom: 4.5rem;
+  @media (min-width: 48rem) {
+    scroll-padding-bottom: 5.5rem;
+  }
 }
 
 /* Tamaño del texto: escala de la raíz en %, así respeta el tamaño que el visitante tenga en su navegador. Todo el
