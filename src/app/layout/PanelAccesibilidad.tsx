@@ -340,7 +340,7 @@ function Encabezado({
     <div className="flex flex-none items-start gap-4 border-b border-huito/15 px-5 pb-4 pt-5 md:px-6 md:pb-[1.125rem] md:pt-6">
       <span
         aria-hidden
-        className="hidden size-11 flex-none min-[22.5rem]:inline-flex items-center justify-center rounded-full bg-huito text-calido"
+        className="hidden size-11 flex-none min-[25rem]:inline-flex items-center justify-center rounded-full bg-huito text-calido"
       >
         <Icono d={ICONOS.persona} className="size-6" />
       </span>
@@ -349,7 +349,7 @@ function Encabezado({
           ref={titulo}
           id={tituloId}
           tabIndex={-1}
-          className="font-serif text-[min(1.625rem,9vw)] font-normal leading-[1.1] outline-none"
+          className="font-serif text-[min(1.625rem,6.5vw)] font-normal leading-[1.1] outline-none [hyphens:auto]"
         >
           {a.titulo}
         </h2>
