@@ -91,21 +91,21 @@ export function Hero() {
 
       {/* Context markers */}
       <div
-        className="intro-item hero-meta absolute bottom-[150px] right-6 z-10 hidden text-right text-[10px] uppercase leading-5 tracking-[0.3em] md:block lg:right-16"
+        className="intro-item hero-meta absolute bottom-[150px] right-6 z-10 hidden text-right text-[0.625rem] uppercase leading-5 tracking-[0.3em] md:block lg:right-16"
         style={item(6)}
       >
         <p>Putumayo</p>
         <p>Colombia</p>
       </div>
       <p
-        className="intro-item text-calido/45 absolute right-6 top-1/2 z-10 hidden origin-right -translate-y-1/2 translate-x-[calc(50%-6px)] rotate-90 text-[10px] uppercase tracking-[0.4em] xl:block"
+        className="intro-item text-calido/45 absolute right-6 top-1/2 z-10 hidden origin-right -translate-y-1/2 translate-x-[calc(50%-6px)] rotate-90 text-[0.625rem] uppercase tracking-[0.4em] xl:block"
         style={item(6)}
       >
         {h.keywords}
       </p>
       <a
         href="#origen"
-        className="intro-item hero-meta hero-link absolute bottom-[140px] left-1/2 z-10 flex min-h-14 min-w-14 -translate-x-1/2 flex-col items-center justify-center gap-1 px-3 text-[10px] uppercase tracking-[0.35em]"
+        className="intro-item hero-meta hero-link absolute bottom-[140px] left-1/2 z-10 flex min-h-14 min-w-14 -translate-x-1/2 flex-col items-center justify-center gap-1 px-3 text-[0.625rem] uppercase tracking-[0.35em]"
         style={item(5)}
       >
         {h.explore}{' '}

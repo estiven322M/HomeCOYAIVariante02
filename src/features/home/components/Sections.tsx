@@ -180,7 +180,7 @@ export function QueEs() {
         <Reveal className="lg:col-span-5">
           <Eyebrow>{q.eyebrow}</Eyebrow>
           <h2 className="mt-6 font-serif text-5xl font-light leading-[1.05] lg:text-6xl">{q.title}</h2>
-          <div className="mt-10 space-y-5 text-[17px] leading-relaxed text-carbon/80">
+          <div className="mt-10 space-y-5 text-[1.0625rem] leading-relaxed text-carbon/80">
             <p className="font-serif text-2xl italic leading-snug text-bosque">{q.p1}</p>
             <TextoCorrido>{q.p2}</TextoCorrido>
           </div>
@@ -213,7 +213,9 @@ export function Proyecto() {
           <h2 className="mt-6 font-serif text-5xl font-light leading-[1.05] lg:text-7xl">
             {p.title} <em className="italic text-arena">{p.titleEm}</em>
           </h2>
-          <TextoCorrido className="mt-8 max-w-lg text-[17px] leading-relaxed text-calido/80">{p.text}</TextoCorrido>
+          <TextoCorrido className="mt-8 max-w-lg text-[1.0625rem] leading-relaxed text-calido/80">
+            {p.text}
+          </TextoCorrido>
           <div className="mt-10">
             <Button href={pathFor('proyectos')}>{p.cta}</Button>
           </div>
@@ -288,7 +290,7 @@ export function Colaborar({ asPage = false }: { asPage?: boolean }) {
         <Title className="mt-8 font-serif text-5xl font-light leading-[1.05] lg:text-7xl">
           {c.title} <em className="italic text-arena">{c.titleEm}</em>
         </Title>
-        <p className="mx-auto mt-8 max-w-xl text-center text-[17px] leading-relaxed text-calido/80">{c.text}</p>
+        <p className="mx-auto mt-8 max-w-xl text-center text-[1.0625rem] leading-relaxed text-calido/80">{c.text}</p>
         {!asPage && (
           <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
             <Button href={pathFor('colaborar')}>{c.donate}</Button>

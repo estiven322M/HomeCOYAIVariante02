@@ -70,7 +70,7 @@ export function LangSwitch({ className = 'relative inline-flex' }: { className?:
       hrefLang={other.lang}
       preventScrollReset
       aria-label={t.common.switchLabel}
-      className={`h-8 w-[4.5rem] shrink-0 items-center rounded-full border border-calido/40 bg-selva/50 text-[11px] font-medium tracking-[0.15em] backdrop-blur-[6px] transition-colors duration-500 hover:border-calido ${className}`}
+      className={`h-8 w-[4.5rem] shrink-0 items-center rounded-full border border-calido/40 bg-selva/50 text-[0.6875rem] font-medium tracking-[0.15em] backdrop-blur-[6px] transition-colors duration-500 hover:border-calido ${className}`}
     >
       <span
         aria-hidden

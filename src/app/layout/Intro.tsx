@@ -38,7 +38,7 @@ export function Intro() {
         type="button"
         onClick={skip}
         data-leaving={leaving}
-        className="intro-skip intro-fade absolute right-5 top-5 z-10 px-2 py-1 text-[11px] uppercase tracking-[0.25em] underline-offset-4 hover:underline lg:right-8 lg:top-6"
+        className="intro-skip intro-fade absolute right-5 top-5 z-10 px-2 py-1 text-[0.6875rem] uppercase tracking-[0.25em] underline-offset-4 hover:underline lg:right-8 lg:top-6"
       >
         {i.skip}
       </button>
@@ -72,7 +72,7 @@ export function Intro() {
         <div className="intro-bar h-0.5 w-40 overflow-hidden" role="progressbar" aria-label={i.loading}>
           <span className="block h-full w-full" />
         </div>
-        <p className="intro-label text-[10px] uppercase tracking-[0.3em]" style={{ textAlign: 'center' }}>
+        <p className="intro-label text-[0.625rem] uppercase tracking-[0.3em]" style={{ textAlign: 'center' }}>
           {i.loading}
         </p>
       </div>

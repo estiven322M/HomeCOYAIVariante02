@@ -126,7 +126,7 @@ export function SideNav() {
               →
             </span>
           </Link>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-calido/45">{t.common.sideNav.place}</p>
+          <p className="text-[0.625rem] uppercase tracking-[0.3em] text-calido/45">{t.common.sideNav.place}</p>
         </div>
       </nav>
     </>
