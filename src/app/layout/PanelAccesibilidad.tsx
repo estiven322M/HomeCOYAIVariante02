@@ -117,7 +117,7 @@ function Segmentos<V extends string>({
       <p id={id} className="mb-2 text-[0.8125rem] font-medium">
         {rotulo}
       </p>
-      <div ref={grupo} role="radiogroup" aria-labelledby={id} className="flex gap-1.5">
+      <div ref={grupo} role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-1.5">
         {opciones.map((o, i) => {
           const elegido = o.valor === valor
           return (
@@ -129,7 +129,7 @@ function Segmentos<V extends string>({
               tabIndex={elegido ? 0 : -1}
               onClick={() => onCambiar(o.valor)}
               onKeyDown={(e) => mover(e, i)}
-              className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-2 py-1.5 text-center text-[0.8125rem] leading-tight ${
+              className={`inline-flex min-h-11 min-w-min flex-1 items-center justify-center gap-1.5 px-2 py-1.5 text-center text-[0.8125rem] leading-tight ${
                 elegido
                   ? 'border-2 border-huito bg-huito font-medium text-calido'
                   : 'border border-huito/30 bg-[#fffdf8] text-huito hover:border-huito'
@@ -340,7 +340,7 @@ function Encabezado({
     <div className="flex flex-none items-start gap-4 border-b border-huito/15 px-5 pb-4 pt-5 md:px-6 md:pb-[1.125rem] md:pt-6">
       <span
         aria-hidden
-        className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-huito text-calido"
+        className="hidden size-11 flex-none min-[22.5rem]:inline-flex items-center justify-center rounded-full bg-huito text-calido"
       >
         <Icono d={ICONOS.persona} className="size-6" />
       </span>
@@ -368,7 +368,9 @@ function Encabezado({
   )
 }
 
-const CLASES_PANEL = 'flex-col border-0 open:flex overflow-hidden bg-calido p-0 text-huito'
+// Las palabras del panel no se parten (el sitio sí puede partirlas con texto grande): los grupos pasan a dos líneas.
+const CLASES_PANEL =
+  'flex-col border-0 open:flex overflow-hidden bg-calido p-0 text-huito [hyphens:manual] [overflow-wrap:break-word]'
 
 /**
  * Panel de accesibilidad: pestaña fija en el borde derecho, abajo, y el panel. Desde md es un diálogo NO modal a la
