@@ -255,7 +255,7 @@ describe.each(OPCIONES)('opción «%s» en todas las páginas', (_, prefs) => {
  * bajo el encabezado fijo o fuera del hero, y ninguno se solapa con otro. De los textos se mide el texto mismo (las
  * cajas de línea), no el bloque, que puede ser más ancho; un elemento dentro de otro no cuenta como solape.
  */
-function revisarHero(conEncabezado: boolean): string[] {
+function revisarHero(): string[] {
   const hero = document.querySelector('main section')
   const encabezado = document.querySelector('body header')
   if (!hero || !encabezado) return ['sin hero o sin encabezado']
@@ -309,13 +309,11 @@ function revisarHero(conEncabezado: boolean): string[] {
         problemas.push(`solape: ${nombre(a.el)} ⟂ ${nombre(b.el)}`)
     }
   // Controles del encabezado (menú, logotipo, idioma): tampoco se solapan entre sí.
-  if (conEncabezado) {
-    const controles = [...encabezado.querySelectorAll('a, button')].filter(visible)
-    for (const [i, a] of controles.entries())
-      for (const b of controles.slice(i + 1))
-        if (tocan(a.getBoundingClientRect(), b.getBoundingClientRect()))
-          problemas.push(`solape en el encabezado: ${nombre(a)} ⟂ ${nombre(b)}`)
-  }
+  const controles = [...encabezado.querySelectorAll('a, button')].filter(visible)
+  for (const [i, a] of controles.entries())
+    for (const b of controles.slice(i + 1))
+      if (tocan(a.getBoundingClientRect(), b.getBoundingClientRect()))
+        problemas.push(`solape en el encabezado: ${nombre(a)} ⟂ ${nombre(b)}`)
   return [...new Set(problemas)]
 }
 
@@ -353,8 +351,7 @@ describe.each([
         await page.goto(BASE + path, { waitUntil: 'load' })
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(300)
-        // En «Normal» el encabezado no se revisa: a 320 px ya se solapan 4 px hoy (docs/known-issues.md).
-        for (const p of await page.evaluate(revisarHero, Object.keys(prefs).length > 0)) fallos.push(`${path} · ${p}`)
+        for (const p of await page.evaluate(revisarHero)) fallos.push(`${path} · ${p}`)
         await page.close()
       }
       await ctx.close()

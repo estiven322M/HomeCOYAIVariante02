@@ -11,7 +11,8 @@
 // botón del panel, que es lo único nuevo con todo en «Normal»; `--ventana` captura solo la ventana y `--panel` además
 // abre el panel. `--raton <y>` mueve el ratón a esa altura (guía de lectura) y `--contraste-sistema` emula
 // `prefers-contrast: more`.
-// La comparación cuenta los píxeles distintos de cada pareja con sharp y falla si alguno difiere.
+// La comparación cuenta los píxeles distintos de cada pareja con sharp y falla si alguno difiere, salvo los de las
+// DIFERENCIAS_ESPERADAS (cambios aprobados de «Normal», cada uno con su motivo), que se informan aparte.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import sharp from 'sharp'
@@ -19,6 +20,20 @@ import { chromium } from 'playwright'
 
 const arg = (nombre) => (process.argv.includes(nombre) ? process.argv[process.argv.indexOf(nombre) + 1] : undefined)
 const BASE_DIR = '.baseline/a11y'
+
+/**
+ * Cambios intencionales de «Normal» frente a main: en las capturas de ese ancho, los píxeles dentro de la zona
+ * (x, y en px de la captura) cuentan como esperados. El encabezado es fijo: en una captura de página completa está
+ * solo arriba.
+ */
+const DIFERENCIAS_ESPERADAS = [
+  {
+    ancho: 320,
+    zona: { x: [80, 250], y: [0, 68] }, // el logotipo
+    motivo:
+      'fix(header): por debajo de 360 px el logotipo mide 28 px de alto (32 antes) para no montarse sobre el idioma',
+  },
+]
 
 const comparar = arg('--comparar')
 if (comparar) {
@@ -40,16 +55,27 @@ if (comparar) {
       distintas++
       continue
     }
+    const ancho = Number(/-(\d+)\.png$/.exec(archivo)?.[1])
+    const esperada = DIFERENCIAS_ESPERADAS.find((d) => d.ancho === ancho)
     let px = 0
+    let pxEsperados = 0
     for (let i = 0; i < ia.data.length; i += ia.info.channels) {
-      if (ia.data[i] !== ib.data[i] || ia.data[i + 1] !== ib.data[i + 1] || ia.data[i + 2] !== ib.data[i + 2]) px++
+      if (ia.data[i] !== ib.data[i] || ia.data[i + 1] !== ib.data[i + 1] || ia.data[i + 2] !== ib.data[i + 2]) {
+        const pixel = i / ia.info.channels
+        const x = pixel % ia.info.width
+        const y = Math.floor(pixel / ia.info.width)
+        const { zona } = esperada ?? {}
+        if (zona && x >= zona.x[0] && x < zona.x[1] && y >= zona.y[0] && y < zona.y[1]) pxEsperados++
+        else px++
+      }
     }
+    if (pxEsperados > 0) console.log(`ESPERADA ${archivo}: ${pxEsperados} píxeles (${esperada.motivo})`)
     if (px > 0) {
       console.log(`DIFIERE ${archivo}: ${px} píxeles`)
       distintas++
     }
   }
-  console.log(distintas === 0 ? 'Idénticas.' : `${distintas} capturas distintas.`)
+  console.log(distintas === 0 ? 'Idénticas (salvo las diferencias esperadas).' : `${distintas} capturas distintas.`)
   process.exit(distintas === 0 ? 0 : 1)
 }
 
