@@ -5,6 +5,7 @@ import { Asociados } from './Asociados'
 import { PanelAccesibilidad } from './PanelAccesibilidad'
 import { Footer } from './Footer'
 import { FocusOnNavigate } from './FocusOnNavigate'
+import { GuiaLectura } from './GuiaLectura'
 import { Intro } from './Intro'
 import { SideNav } from './SideNav'
 
@@ -25,6 +26,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <SideNav />
         <PanelAccesibilidad />
+        <GuiaLectura />
         <FocusOnNavigate />
         {/* tabIndex -1: el destino del salto y del foco programático. Una sola <main> por página. */}
         <main id="contenido" tabIndex={-1} className="outline-none">
