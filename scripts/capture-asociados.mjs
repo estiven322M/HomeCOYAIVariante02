@@ -88,7 +88,7 @@ try {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze()
         if (grupo2) {
-          await franja.locator('button[aria-current]').nth(1).click()
+          await franja.locator('[role=group] button:visible').nth(1).click()
           await page.waitForTimeout(300)
           await franja.screenshot({ path: nombre('grupo2') })
         }
