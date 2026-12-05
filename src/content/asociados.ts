@@ -10,8 +10,9 @@ export type Asociado = {
   /** Sitio del asociado, completo y con https. */
   url: string
   /**
-   * Logo opcional en public/asociados/ (SVG, o PNG transparente pasado a .webp con `pnpm images`). Ancho y alto
-   * intrínsecos: reservan su proporción y evitan saltos. Sin logo se muestra el nombre en Fraunces.
+   * Logo opcional en public/asociados/: `<id>.svg`, o un PNG transparente pasado a `<id>-<ancho>.webp` con
+   * `pnpm images`. Ancho y alto intrínsecos: reservan su proporción y evitan saltos. Sin logo se muestra el nombre en
+   * Fraunces. Ver «Franja de asociados» en docs/ARCHITECTURE.md.
    */
   logo?: { src: string; ancho: number; alto: number }
 }

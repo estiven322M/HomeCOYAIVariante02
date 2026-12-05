@@ -22,7 +22,8 @@ describe('asociados', () => {
   it('si hay logo, el archivo existe en public/asociados/ y declara sus medidas', () => {
     for (const { logo } of ASOCIADOS) {
       if (!logo) continue
-      expect(logo.src).toMatch(/^\/asociados\/[a-z0-9-]+\.(svg|webp)$/)
+      // `<id>.svg`, o el derivado de un PNG: `<id>-<ancho>.webp` (pnpm images).
+      expect(logo.src).toMatch(/^\/asociados\/[a-z0-9-]+(\.svg|-\d+\.webp)$/)
       expect(existsSync(join('public', logo.src))).toBe(true)
       expect(logo.ancho).toBeGreaterThan(0)
       expect(logo.alto).toBeGreaterThan(0)
