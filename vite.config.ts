@@ -28,6 +28,9 @@ const demoPie = new Map([
   ['parcial', 'contacto.demo-parcial.ts'],
 ]).get(process.env.FOOTER_DEMO ?? '')
 
+/** Igual para la franja de asociados (`ASOCIADOS_DEMO=1`): 6 asociados, para ver el carrusel. */
+const demoAsociados = process.env.ASOCIADOS_DEMO === '1'
+
 // Vite config — https://vitejs.dev/config/
 // El plugin de React Router sustituye a @vitejs/plugin-react en la app (este último solo queda en vitest.config.ts).
 export default defineConfig(({ mode }) => {
@@ -67,6 +70,14 @@ export default defineConfig(({ mode }) => {
               {
                 find: /^@\/content\/contacto$/,
                 replacement: path.resolve(import.meta.dirname, './src/content', demoPie),
+              },
+            ]
+          : []),
+        ...(demoAsociados
+          ? [
+              {
+                find: /^@\/content\/asociados$/,
+                replacement: path.resolve(import.meta.dirname, './src/content/asociados.demo.ts'),
               },
             ]
           : []),
